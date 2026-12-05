@@ -1,0 +1,93 @@
+<!-- Project overview, setup and design notes. -->
+# Teach, Don't Tell
+
+An AI tutor for one Binary Search practice problem. It guides the learner with questions and progressive hints instead of handing over the answer.
+
+**Status:** the backend (API, flow rules, AI integration, tests) is built. The web interface is not built yet.
+
+## Stack
+Next.js (App Router), TypeScript, zod, Gemini through `@google/genai`, Vitest.
+
+## Setup
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill it in.
+3. `npm run dev`
+
+| Variable | Meaning |
+|---|---|
+| `GEMINI_API_KEYS` | One or more keys, comma separated |
+| `GEMINI_MODEL` | Model ID (default `gemini-3.8-flash`) |
+| `SESSION_SECRET` | Random string, at least 16 characters |
+
+`npm test` runs the tests offline with a mock AI. `npm run build` builds the app.
+
+## Structure
+```
+src/app/       thin API routes
+src/backend/   concept (card), flow (rules), security, ai, services
+src/shared/    public problem data and request/response types
+tests/
+```
+
+## Design: the AI advises, the code decides
+learner message → clean the input → AI reads it → code decides → check the AI's text → reply
+
+The model extracts facts, spots misconceptions and writes drafts. Code decides correctness, the action, the counters and the label.
+
+## API
+- `POST /api/run` → `{ token, run, fallback }`
+- `POST /api/turn` with `{ token, action: "message", message }` or `{ token, action: "show_solution" }` → `{ token, run, solution?, summary?, fallback }`
+
+Errors: 400 invalid or over 2,000 characters, 401 altered token, 409 run ended or turn already used.
+
+## Interaction flow
+A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Checks are applied in this order:
+
+| Situation | Action |
+|---|---|
+| Show Solution (button or plain request) | Reveal, end run |
+| Empty, off-topic or injection | Redirect; on turn 3, reveal |
+| Correct | Summary |
+| Not correct on turn 3 | Reveal and summary |
+| Turn 1, essential information missing | One clarifying question |
+| Otherwise | Next hint (only one hint if a clarification was used) |
+
+Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
+
+## AI integration and prompts
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.0).
+- A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
+- The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
+- The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.
+
+Both use structured JSON output, validated with zod, with one retry.
+
+## Safety
+- Learner text is delimited and treated as data; known injection phrases are also caught by rules.
+- An answer is correct only if all five facts are true **and** the key numbers appear in the learner's text.
+- Drafts are checked for answer leaks, rewritten once, then replaced by a fixed safe message.
+- The run state is HMAC-signed, so the browser cannot edit it.
+- The reference solution is sent only at the reveal.
+
+## API key rotation
+Keys are tried in turn, starting with the last one that worked, with an 8 s limit per key and 20 s overall. Keys are never logged. Gemini quota is counted per Google Cloud project, so keys from the same project add no capacity.
+
+## Fallback
+If every attempt at the AI fails, a rule-based evaluator and fixed texts are used and the response has `fallback: true`, which the interface must label. The same flow rules apply.
+
+## Privacy
+No accounts, database or analytics. Learner text is not logged. It is sent to Gemini; free-tier data may be used by Google, so do not enter personal information.
+
+## Known limitations
+- An old signed token could be replayed. An in-memory check blocks this only within one running server instance.
+- Fallback mode is much stricter about wording than the AI and may reject valid tables or phrasing.
+- The number check is a safety net, not proof of understanding.
+- There is no rate limiting.
+- Model behaviour and free-tier limits vary.
+- A message over 2,000 characters is refused and does not use a turn.
+- An empty message is redirected with a fixed text, without calling the model.
+
+## Decisions
+- No database: signed state keeps hosting free and simple.
+- Initial `low` and `high` count as correct if unstated while the first mid is 4.
+- The learner's attempts in a run are judged together.
