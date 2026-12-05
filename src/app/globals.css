@@ -1,0 +1,75 @@
+/* Design system: cool fog ground, slate ink, one sky-blue accent, square corners and no shadows. */
+@import "tailwindcss";
+
+@theme inline {
+  --color-ground: #f4f7fa;
+  --color-ink: #14181d;
+  /* Ink at a strength that stays readable on tinted panels. */
+  --color-body: #4a5058;
+  --color-primary: #4e9be8;
+  /* A slightly deeper blue than the reference, so small labels meet WCAG AA contrast. */
+  --color-primary-deep: #2765ae;
+  --color-panel: #e7ecf2;
+  --color-secondary: #e6edf4;
+  --color-hairline: #d5dee8;
+  --color-plate: #f2f1e8;
+  --font-display: var(--font-anybody), sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  /* On small screens, keeps focused content clear of the pinned problem card. */
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-top: 260px;
+    }
+  }
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-deep);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .column {
+    @apply mx-auto w-full max-w-[1064px] px-5;
+  }
+  /* Small uppercase monospace label used for captions. */
+  .label {
+    @apply font-mono text-[11px] uppercase leading-4 tracking-[0.3px] text-body;
+  }
+  .heading {
+    @apply font-display text-[28px] font-light leading-8 tracking-[-1px] sm:text-[40px] sm:leading-[44px] sm:tracking-[-1.6px];
+  }
+  .button {
+    @apply inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 px-5 py-3.5 font-display text-xs uppercase tracking-[0.48px] text-ink sm:w-auto;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .button-primary {
+    @apply bg-primary enabled:hover:brightness-105;
+  }
+  .button-secondary {
+    @apply border border-hairline bg-secondary enabled:hover:bg-hairline;
+  }
+  /* Printed halftone dot texture. */
+  .halftone {
+    background-color: var(--color-plate);
+    background-image: radial-gradient(circle, #7d8b9c 0.9px, transparent 1.2px), radial-gradient(circle, #7d8b9c 0.9px, transparent 1.2px);
+    background-size: 5px 5px;
+    background-position: 0 0, 2.5px 2.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
