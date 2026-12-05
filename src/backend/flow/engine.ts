@@ -9,6 +9,8 @@ export type Assessment = {
   inputType: InputType;
   correct: boolean;
   needsClarification: boolean;
+  // True when the Show Solution button was pressed. It ends the run without using a turn.
+  fromButton?: boolean;
 };
 
 export type Action = "reveal" | "redirect" | "summary" | "clarify" | "hint";
@@ -44,7 +46,7 @@ export function decide(state: RunState, assessment: Assessment): Decision {
 
   const turn = state.turnCount + 1;
   const action = chooseAction(state, assessment, turn);
-  const next: RunState = { ...state, turnCount: turn };
+  const next: RunState = { ...state, turnCount: assessment.fromButton ? state.turnCount : turn };
 
   if (action === "hint") next.hintCount += 1;
   if (action === "clarify") next.clarificationUsed = true;

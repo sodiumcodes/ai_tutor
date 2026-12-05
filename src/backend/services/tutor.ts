@@ -170,7 +170,7 @@ export async function runTurn(state: RunState, input: TurnInput, provider: LLMPr
       ? { inputType: "solution_request", fallback: false }
       : await readMessage(state, message, provider);
 
-  const { action, state: next } = decide(state, assess(state, message, reading));
+  const { action, state: next } = decide(state, { ...assess(state, message, reading), fromButton: input.action === "show_solution" });
   const history: Message[] = [
     ...state.history,
     { role: "learner", text: input.action === "show_solution" ? "Show Solution" : message },

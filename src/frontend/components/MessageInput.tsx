@@ -2,16 +2,18 @@
 "use client";
 
 import { useState } from "react";
+import { LANGUAGES, type Language } from "@/shared/languages";
 import { MAX_MESSAGE_LENGTH } from "@/shared/problem";
 import { ArrowIcon } from "./ArrowIcon";
 
 type Props = {
   busy: boolean;
+  language: Language;
   onSend: (message: string) => Promise<boolean>;
   onShowSolution: () => void;
 };
 
-export function MessageInput({ busy, onSend, onShowSolution }: Props) {
+export function MessageInput({ busy, language, onSend, onShowSolution }: Props) {
   const [text, setText] = useState("");
   // Long input is never cut silently: the learner is told and Send is blocked.
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH;
@@ -33,6 +35,20 @@ export function MessageInput({ busy, onSend, onShowSolution }: Props) {
       <label htmlFor="answer" className="label">
         Your reasoning
       </label>
+      {/* Ready-made questions. A click sends one to the tutor like any typed message. */}
+      <div lang={language} className="flex flex-wrap gap-2">
+        {LANGUAGES[language].suggestions.map((question) => (
+          <button
+            key={question}
+            type="button"
+            disabled={busy}
+            onClick={() => void onSend(question)}
+            className="min-h-11 cursor-pointer border border-primary bg-white/70 px-4 text-sm enabled:hover:bg-panel disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {question}
+          </button>
+        ))}
+      </div>
       <textarea
         id="answer"
         value={text}

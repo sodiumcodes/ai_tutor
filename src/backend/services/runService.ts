@@ -67,7 +67,8 @@ export async function handleTurn(body: unknown, provider: LLMProvider): Promise<
   try {
     const input = request.action === "message" ? { action: request.action, message } : { action: request.action };
     const result = await runTurn(state, input, provider);
-    rememberTurn(result.state.runId, result.state.turnCount);
+    // A finished run rejects every older token, even when no turn was used to finish it.
+    rememberTurn(result.state.runId, result.state.status === "completed" ? Infinity : result.state.turnCount);
     return respond(result);
   } finally {
     runsInProgress.delete(state.runId);

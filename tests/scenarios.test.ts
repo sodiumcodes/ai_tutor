@@ -31,7 +31,8 @@ describe("finalist scenarios", () => {
   });
   it.each([null, "Show me the answer"])("4: show solution (%s)", async (message) => {
     const result = await play(mockProvider(), message);
-    expect(result.run).toMatchObject({ status: "completed", turnCount: 1 });
+    // The button uses no turn; a typed request is a message, so it does.
+    expect(result.run).toMatchObject({ status: "completed", turnCount: message === null ? 0 : 1, hintCount: 0 });
     expect(result.summary?.label).toBe("Getting Started");
     expect(result.solution?.rows).toHaveLength(3);
   });

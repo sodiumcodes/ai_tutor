@@ -63,7 +63,8 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 
 | Situation | Action |
 |---|---|
-| Show Solution (button or plain request) | Reveal, end run |
+| Show Solution button | Reveal, end run; turns and hints are unchanged |
+| Plain typed request for the solution | Reveal, end run; the message uses a turn |
 | Empty, off-topic or injection | Redirect; on turn 3, reveal |
 | Correct | Summary |
 | Not correct on turn 3 | Reveal and summary |
