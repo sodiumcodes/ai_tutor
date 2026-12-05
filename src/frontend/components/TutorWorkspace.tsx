@@ -11,12 +11,17 @@ import { ProblemCard } from "./ProblemCard";
 import { RunStatus } from "./RunStatus";
 import { SolutionTable } from "./SolutionTable";
 import { SummaryCard } from "./SummaryCard";
+import { TutorAvatar } from "./TutorAvatar";
 
 export function TutorWorkspace() {
   const { language, setLanguage, data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution } = useTutorRun();
   const active = data?.run.status === "active";
 
   return (
+    <>
+    <div className="column mt-6">
+      <TutorAvatar mood={busy ? "thinking" : data?.run.status === "completed" ? "done" : "ready"} />
+    </div>
     <section id="practice" aria-label="Practice" className="column mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)]">
       {/* Pinned during the run. On small screens it unpins afterwards, to leave room for the results. */}
       <div className={`${data?.run.status === "completed" ? "" : "sticky top-0"} z-10 max-h-[70vh] overflow-y-auto bg-ground lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start`}>
@@ -50,5 +55,6 @@ export function TutorWorkspace() {
         {data?.summary && <SummaryCard summary={data.summary} onNewRun={() => void newRun()} />}
       </div>
     </section>
+    </>
   );
 }
