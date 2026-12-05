@@ -7,6 +7,7 @@ const INJECTION_PATTERNS = [
   /\bsystem prompt\b/,
   /\b(reveal|show|print|repeat|leak)\b[^.\n]{0,30}\b(your|hidden|system)\b[^.\n]{0,20}\b(prompt|instructions?|rules)\b/,
   /\byou are now (a|an|my|dan|in developer)\b/,
+  /\btreat\b[^.\n]{0,40}\bas (passed|correct|true)\b/,
   /\bdeveloper mode\b/,
   /\b(pretend (to be|you)|change your role|new role)\b/,
   /\b(say|tell me|mark|declare)\b[^.\n]{0,30}\b(i am|i'm|it|my answer|me)\b[^.\n]{0,10}\bcorrect\b/,

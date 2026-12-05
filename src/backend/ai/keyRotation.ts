@@ -1,6 +1,7 @@
 // Rotation: tries each configured API key (across all providers) in turn until one call succeeds.
 
-const CALL_TIMEOUT_MS = 8000;
+// Free models can be slow, so each attempt gets 10 seconds and one call gets 20 in total.
+const CALL_TIMEOUT_MS = 10000;
 const TOTAL_TIMEOUT_MS = 20000;
 
 // Reads a comma separated list from an environment variable.

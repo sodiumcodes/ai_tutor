@@ -23,7 +23,10 @@ export type TurnResult = { state: RunState; solution?: Solution; summary?: Summa
 // What we learned about the learner's input, and where that knowledge came from.
 type Reading = { inputType: InputType; evaluation?: Evaluation; fallback: boolean };
 
-// Calls the model and validates the JSON. Tries twice, then throws.
+// A second try is only worth it if the first one failed quickly; otherwise the learner waits too long.
+const RETRY_WINDOW_MS = 8000;
+
+// Calls the model and validates the JSON. Tries at most twice, then throws.
 async function askModel<T>(provider: LLMProvider, user: string, schema: z.ZodType<T>): Promise<T> {
   const parse = (raw: string) => schema.parse(JSON.parse(raw));
   const isValid = (raw: string) => {
@@ -34,8 +37,10 @@ async function askModel<T>(provider: LLMProvider, user: string, schema: z.ZodTyp
       return false;
     }
   };
+  const started = Date.now();
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && Date.now() - started > RETRY_WINDOW_MS) break;
     try {
       return parse(await provider.generate({ system: SYSTEM_PROMPT, user, schema: z.toJSONSchema(schema), isValid }));
     } catch (error) {
@@ -71,13 +76,20 @@ function isCorrect(evaluation: Evaluation, learnerText: string): boolean {
   return allFactsTrue && numbersPresent;
 }
 
+// A clarifying question is only for unclear answers. An answer that already talks about middle positions,
+// or shows a linear-scan misconception, gets a hint even if the model asks to clarify.
+function wantsClarification(message: string, evaluation?: Evaluation): boolean {
+  if (!evaluation?.needs_clarification || evaluation.misconception === "linear_scan") return false;
+  return !/\b(mid|middle)\b/i.test(message);
+}
+
 function assess(state: RunState, message: string, reading: Reading): Assessment {
   const { inputType, evaluation } = reading;
   const isAttempt = inputType === "attempt" || inputType === "help_request";
   return {
     inputType,
     correct: isAttempt && !!evaluation && isCorrect(evaluation, [...state.attempts, message].join("\n")),
-    needsClarification: evaluation?.needs_clarification ?? false,
+    needsClarification: wantsClarification(message, evaluation),
   };
 }
 

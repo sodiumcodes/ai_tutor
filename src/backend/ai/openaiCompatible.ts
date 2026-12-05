@@ -21,6 +21,8 @@ export async function callOpenAiCompatible(target: Target, request: ModelRequest
     body: JSON.stringify({
       model: target.model,
       temperature: 0.2,
+      // Less internal reasoning on gpt-oss models means faster replies and fewer tokens used.
+      ...(target.model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
       response_format: { type: "json_object" },
       messages: [
         // These models are not given a response schema by the API, so it is written into the prompt.

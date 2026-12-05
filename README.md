@@ -15,13 +15,15 @@ Next.js (App Router), TypeScript, zod, Groq and OpenRouter (free tiers), Gemini 
 
 | Variable | Meaning |
 |---|---|
-| `AI_PROVIDERS` | Order to try (default `groq,openrouter,gemini`) |
+| `AI_PROVIDERS` | Order to try (default `groq,gemini,openrouter`) |
 | `GROQ_API_KEYS`, `GROQ_MODEL` | Groq keys and model (default `openai/gpt-oss-120b`) |
 | `OPENROUTER_API_KEYS`, `OPENROUTER_MODEL` | OpenRouter keys and a free model (default `openrouter/free`) |
-| `GEMINI_API_KEYS`, `GEMINI_MODEL` | Gemini keys and model (default `gemini-3.8-flash`) |
+| `GEMINI_API_KEYS`, `GEMINI_MODEL` | Gemini keys and model (default `gemini-3.5-flash-lite`) |
 | `SESSION_SECRET` | Random string, at least 16 characters |
 
 At least one provider needs a key. Key variables accept a comma separated list.
+
+`node scripts/eval-live.mjs <url>` runs the scenarios against a running app with real providers.
 
 `npm test` runs the tests offline with a mock AI. `npm run build` builds the app.
 
@@ -59,12 +61,12 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
 
 ## AI integration and prompts
-Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.0).
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.1).
 - A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.
 
-Both ask for JSON output, validated with zod, with one retry.
+Both ask for JSON output, validated with zod, with one retry if the first failure was quick.
 
 ## Safety
 - Learner text is delimited and treated as data; known injection phrases are also caught by rules.
@@ -74,7 +76,7 @@ Both ask for JSON output, validated with zod, with one retry.
 - The reference solution is sent only at the reveal.
 
 ## Providers and key rotation
-Every key of every provider forms one list, in `AI_PROVIDERS` order. A call tries them in turn, starting with the last one that worked, and moves on after an error, a timeout or a badly shaped reply. Limits are 8 s per attempt and 20 s overall. Keys are never logged.
+Every key of every provider forms one list, in `AI_PROVIDERS` order. A call tries them in turn, starting with the last one that worked, and moves on after an error, a timeout or a badly shaped reply. Limits are 10 s per attempt and 20 s overall. Keys are never logged.
 
 Groq and OpenRouter share one request format (`openaiCompatible.ts`). The JSON schema is written into the prompt and the reply is validated with zod. Paid OpenRouter models are refused. Free-tier limits are generally counted per account, so extra keys from one account add little.
 
