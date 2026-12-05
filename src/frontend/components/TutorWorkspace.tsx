@@ -4,6 +4,7 @@
 import { useTutorRun } from "../useTutorRun";
 import { Chat } from "./Chat";
 import { FallbackBanner } from "./FallbackBanner";
+import { Flowchart } from "./Flowchart";
 import { MessageInput } from "./MessageInput";
 import { ProblemCard } from "./ProblemCard";
 import { RunStatus } from "./RunStatus";
@@ -43,6 +44,7 @@ export function TutorWorkspace() {
         {active && <MessageInput key={data.run.runId} busy={busy} onSend={sendMessage} onShowSolution={() => void showSolution()} />}
         {data?.solution && <SolutionTable solution={data.solution} />}
         {data?.summary && <SummaryCard summary={data.summary} onNewRun={() => void newRun()} />}
+        {data?.flowchart && <Flowchart steps={data.flowchart} />}
       </div>
     </section>
   );

@@ -27,6 +27,13 @@ export type Solution = {
   explanation: string;
 };
 
+// One box of the flowchart. Decisions can have labelled branches.
+export type FlowStep = {
+  kind: "action" | "decision";
+  text: string;
+  branches?: { answer: string; text: string }[];
+};
+
 export type Summary = {
   label: Label;
   evidence: string;
@@ -48,6 +55,8 @@ export type TurnResponse = {
   run: RunView;
   solution?: Solution;
   summary?: Summary;
+  // Sent only when the run has ended.
+  flowchart?: FlowStep[];
   fallback: boolean;
 };
 

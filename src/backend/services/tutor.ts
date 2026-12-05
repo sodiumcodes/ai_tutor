@@ -6,19 +6,19 @@ import type { LLMProvider } from "@/backend/ai/provider";
 import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "@/backend/ai/safeText";
 import { evaluationSchema, wrapUpSchema, type Evaluation, type WrapUp } from "@/backend/ai/schemas";
 import {
-  EXTENSION_NEXT_STEP, FINAL_INDEX, INSPECTED_COUNT, REFERENCE_EXPLANATION, REFERENCE_ROWS,
+  EXTENSION_NEXT_STEP, FINAL_INDEX, FLOWCHART, INSPECTED_COUNT, REFERENCE_EXPLANATION, REFERENCE_ROWS,
 } from "@/backend/concept/conceptCard";
 import { decide, type Assessment, type InputType } from "@/backend/flow/engine";
 import { labelReason } from "@/backend/flow/label";
 import type { RunState } from "@/backend/flow/state";
 import { isInjection, isSolutionRequest } from "@/backend/security/intent";
 import { normalizeText } from "@/backend/security/text";
-import type { Message, MessageKind, Solution, Summary } from "@/shared/types";
+import type { FlowStep, Message, MessageKind, Solution, Summary } from "@/shared/types";
 import { z } from "zod";
 
 export type TurnInput = { action: "show_solution" } | { action: "message"; message: string };
 
-export type TurnResult = { state: RunState; solution?: Solution; summary?: Summary; fallback: boolean };
+export type TurnResult = { state: RunState; solution?: Solution; summary?: Summary; flowchart?: FlowStep[]; fallback: boolean };
 
 // What we learned about the learner's input, and where that knowledge came from.
 type Reading = { inputType: InputType; evaluation?: Evaluation; fallback: boolean };
@@ -192,5 +192,5 @@ export async function runTurn(state: RunState, input: TurnInput, provider: LLMPr
   const { summary, solution, fallback } = await finishRun(next, provider);
   if (solution) say(solution.explanation, "solution");
   say(summary.evidence, "summary");
-  return { state: next, summary, solution, fallback: reading.fallback || fallback };
+  return { state: next, summary, solution, flowchart: FLOWCHART, fallback: reading.fallback || fallback };
 }

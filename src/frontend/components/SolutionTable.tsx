@@ -1,6 +1,7 @@
 // The worked solution, shown only after the server reveals it.
 import type { Solution } from "@/shared/types";
 import { Eyebrow } from "./Eyebrow";
+import { SearchTrace } from "./SearchTrace";
 
 const HEADINGS = ["#", "Low", "High", "Mid", "A[Mid]", "Decision"];
 // Tighter cell padding on phones so the whole table fits.
@@ -43,6 +44,7 @@ export function SolutionTable({ solution }: { solution: Solution }) {
         Found at index {solution.finalIndex} · Middle elements inspected: {solution.inspectedCount}
       </p>
       <p className="max-w-[720px] text-base leading-6 text-body">{solution.explanation}</p>
+      <SearchTrace rows={solution.rows} />
     </section>
   );
 }

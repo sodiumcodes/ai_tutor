@@ -41,6 +41,9 @@ tests/
 ## Interface
 A cool, square-cornered editorial style. The practice problem stays pinned, counters show turns and hints, and each tutor message is labelled by type. The run ends with the solution (if revealed) and a summary with **Start New Run**. It works with a keyboard, announces new messages to screen readers, respects reduced motion and fits a 375px screen. A test stops the frontend from importing backend code.
 
+## Visual explanation
+When a run ends, a flowchart of the algorithm appears. If the solution was revealed, an array diagram also shows `low`, `mid` and `high` for each iteration. Both are held back during the run because they would act as extra hints.
+
 ## Design: the AI advises, the code decides
 learner message → clean the input → AI reads it → code decides → check the AI's text → reply
 
@@ -67,7 +70,7 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
 
 ## AI integration and prompts
-Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.3).
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.4).
 - A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.

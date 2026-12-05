@@ -23,8 +23,8 @@ const turnRequestSchema = z.discriminatedUnion("action", [
 ]);
 
 function respond(result: TurnResult): ApiResult {
-  const { state, solution, summary, fallback } = result;
-  return { status: 200, body: { token: createToken(state), run: toRunView(state), solution, summary, fallback } };
+  const { state, solution, summary, flowchart, fallback } = result;
+  return { status: 200, body: { token: createToken(state), run: toRunView(state), solution, summary, flowchart, fallback } };
 }
 
 function fail(status: number, error: string): ApiResult {

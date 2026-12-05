@@ -1,5 +1,5 @@
 // The Concept Card: the only source of tutoring content. Server-side only, because it holds the answers.
-import type { SolutionRow } from "@/shared/types";
+import type { FlowStep, SolutionRow } from "@/shared/types";
 
 export const LEARNING_OBJECTIVE =
   "The learner can explain how Binary Search works on a sorted array, trace the changes to its search boundaries, and identify the position of a target element.";
@@ -40,6 +40,16 @@ export const INSPECTED_COUNT = 3;
 
 export const REFERENCE_EXPLANATION =
   "Start with low = 0 and high = 8. Check the middle element, discard the half that cannot contain 31, and repeat. The target is found at index 5 after inspecting 3 middle elements.";
+
+// The learning notes drawn as a flowchart. It is a clue, so it is only sent after the run ends.
+export const FLOWCHART: FlowStep[] = [
+  { kind: "action", text: "Set low = 0 and high = n - 1" },
+  { kind: "decision", text: "Is low <= high?", branches: [{ answer: "No", text: "Stop: the target is not present" }, { answer: "Yes", text: "Continue below" }] },
+  { kind: "action", text: "mid = floor((low + high) / 2)" },
+  { kind: "decision", text: "Is arr[mid] equal to the target?", branches: [{ answer: "Yes", text: "Stop: found at mid" }, { answer: "No", text: "Continue below" }] },
+  { kind: "decision", text: "Is arr[mid] smaller than the target?", branches: [{ answer: "Yes", text: "low = mid + 1 (right half)" }, { answer: "No", text: "high = mid - 1 (left half)" }] },
+  { kind: "action", text: "Go back to: Is low <= high?" },
+];
 
 export const EXTENSION_NEXT_STEP =
   "Trace a search where the target is absent, for example [1, 4, 7, 10, 13] with target 6, and explain when the search stops.";
