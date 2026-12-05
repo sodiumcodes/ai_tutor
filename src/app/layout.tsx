@@ -8,7 +8,7 @@ const reenie = Reenie_Beanie({ subsets: ["latin"], weight: "400", variable: "--f
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: "Teach, Don't Tell",
+  title: "AI Tutor",
   description: "An AI tutor that helps you discover how Binary Search works.",
 };
 

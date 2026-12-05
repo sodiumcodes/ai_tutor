@@ -1,5 +1,5 @@
 <!-- Short project description for the submission (150 words at most). -->
-# Teach, Don't Tell
+# AI Tutor
 
 An AI tutor that helps learners discover how Binary Search works instead of handing them the answer. Learners explain how to find a target in a sorted array. A generative AI model reads each explanation, extracts what was actually stated, spots misconceptions, and writes tailored questions and progressive hints.
 

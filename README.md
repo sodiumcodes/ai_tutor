@@ -1,5 +1,5 @@
 <!-- Project overview, setup and design notes. -->
-# Teach, Don't Tell
+# AI Tutor
 
 An AI tutor for one Binary Search practice problem. It guides the learner with questions and progressive hints instead of handing over the answer.
 

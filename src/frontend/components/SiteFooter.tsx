@@ -11,7 +11,7 @@ export function SiteFooter() {
           <span className="size-3 rounded-full bg-primary" />
         </span>
         <p className="font-script text-4xl leading-none text-primary">slow down, think it through</p>
-        <p className="text-lg font-medium tracking-[-0.025em]">Teach, don&apos;t tell</p>
+        <p className="text-lg font-medium tracking-[-0.025em]">AI Tutor</p>
         <p className="max-w-[420px] text-sm text-ground/80">No accounts. No saved data. Please don&apos;t enter personal information.</p>
         <a href="#practice" className="flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-ink">
           Back to practice
