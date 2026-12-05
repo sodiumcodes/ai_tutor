@@ -31,7 +31,8 @@ export type Solution = {
 export type FlowStep = {
   kind: "action" | "decision";
   text: string;
-  branches?: { answer: string; text: string }[];
+  // "next" marks the answer that carries on down the chart; other answers lead off to the side.
+  branches?: { answer: string; text: string; next?: boolean }[];
 };
 
 // One moment of the walkthrough: the active flowchart box and the search range at that point.

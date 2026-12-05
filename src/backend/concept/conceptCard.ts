@@ -44,9 +44,9 @@ export const REFERENCE_EXPLANATION =
 // The learning notes drawn as a flowchart. It is a clue, so it is only sent after the run ends.
 export const FLOWCHART: FlowStep[] = [
   { kind: "action", text: "Set low = 0 and high = n - 1" },
-  { kind: "decision", text: "Is low <= high?", branches: [{ answer: "No", text: "Stop: the target is not present" }, { answer: "Yes", text: "Continue below" }] },
+  { kind: "decision", text: "Is low <= high?", branches: [{ answer: "No", text: "Stop: the target is not present" }, { answer: "Yes", text: "Keep searching", next: true }] },
   { kind: "action", text: "mid = floor((low + high) / 2)" },
-  { kind: "decision", text: "Is arr[mid] equal to the target?", branches: [{ answer: "Yes", text: "Stop: found at mid" }, { answer: "No", text: "Continue below" }] },
+  { kind: "decision", text: "Is arr[mid] equal to the target?", branches: [{ answer: "Yes", text: "Stop: found at mid" }, { answer: "No", text: "Pick a half", next: true }] },
   { kind: "decision", text: "Is arr[mid] smaller than the target?", branches: [{ answer: "Yes", text: "low = mid + 1 (right half)" }, { answer: "No", text: "high = mid - 1 (left half)" }] },
   { kind: "action", text: "Go back to: Is low <= high?" },
 ];

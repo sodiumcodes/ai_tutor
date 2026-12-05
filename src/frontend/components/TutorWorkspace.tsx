@@ -48,7 +48,7 @@ export function TutorWorkspace() {
           </div>
         )}
 
-        {active && <MessageInput key={data.run.runId} busy={busy} language={language} onSend={sendMessage} onShowSolution={() => void showSolution()} />}
+        {active && <MessageInput key={data.run.runId} busy={busy} language={language} showSuggestions={data.run.history.length === 0 && pending === null} onSend={sendMessage} onShowSolution={() => void showSolution()} />}
         {data?.solution && <SolutionTable solution={data.solution} />}
         {data?.flowchart && data.walkthrough && <Flowchart steps={data.flowchart} frames={data.walkthrough} />}
         {/* The understanding level and Start New Run close the page. */}

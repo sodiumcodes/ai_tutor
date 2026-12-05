@@ -9,11 +9,13 @@ import { ArrowIcon } from "./ArrowIcon";
 type Props = {
   busy: boolean;
   language: Language;
+  // Ready-made questions are only offered before the first message.
+  showSuggestions: boolean;
   onSend: (message: string) => Promise<boolean>;
   onShowSolution: () => void;
 };
 
-export function MessageInput({ busy, language, onSend, onShowSolution }: Props) {
+export function MessageInput({ busy, language, showSuggestions, onSend, onShowSolution }: Props) {
   const [text, setText] = useState("");
   // Long input is never cut silently: the learner is told and Send is blocked.
   const tooLong = text.trim().length > MAX_MESSAGE_LENGTH;
@@ -36,6 +38,7 @@ export function MessageInput({ busy, language, onSend, onShowSolution }: Props) 
         Your reasoning
       </label>
       {/* Ready-made questions. A click sends one to the tutor like any typed message. */}
+      {showSuggestions && (
       <div lang={language} className="flex gap-3 overflow-x-auto pb-2">
         {LANGUAGES[language].suggestions.map((question) => (
           <button
@@ -49,6 +52,7 @@ export function MessageInput({ busy, language, onSend, onShowSolution }: Props) 
           </button>
         ))}
       </div>
+      )}
       <textarea
         id="answer"
         value={text}
