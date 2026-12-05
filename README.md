@@ -3,10 +3,10 @@
 
 An AI tutor for one Binary Search practice problem. It guides the learner with questions and progressive hints instead of handing over the answer.
 
-**Status:** the backend (API, flow rules, AI integration, tests) is built. The web interface is not built yet.
+**Status:** the web interface and backend are built and run locally. Not yet deployed.
 
 ## Stack
-Next.js (App Router), TypeScript, zod, Groq and OpenRouter (free tiers), Gemini through `@google/genai`, Vitest.
+Next.js (App Router), TypeScript, Tailwind CSS, zod, Groq and OpenRouter (free tiers), Gemini through `@google/genai`, Vitest.
 
 ## Setup
 1. `npm install`
@@ -29,11 +29,15 @@ At least one provider needs a key. Key variables accept a comma separated list.
 
 ## Structure
 ```
-src/app/       thin API routes
+src/app/       page, layout, styles and thin API routes
+src/frontend/  components, API client and run state hook
 src/backend/   concept (card), flow (rules), security, ai, services
 src/shared/    public problem data and request/response types
 tests/
 ```
+
+## Interface
+A cool, square-cornered editorial style. The practice problem stays pinned, counters show turns and hints, and each tutor message is labelled by type. The run ends with the solution (if revealed) and a summary with **Start New Run**. It works with a keyboard, announces new messages to screen readers, respects reduced motion and fits a 375px screen. A test stops the frontend from importing backend code.
 
 ## Design: the AI advises, the code decides
 learner message → clean the input → AI reads it → code decides → check the AI's text → reply
