@@ -6,7 +6,7 @@ An AI tutor for one Binary Search practice problem. It guides the learner with q
 **Status:** the backend (API, flow rules, AI integration, tests) is built. The web interface is not built yet.
 
 ## Stack
-Next.js (App Router), TypeScript, zod, Gemini through `@google/genai`, Vitest.
+Next.js (App Router), TypeScript, zod, Groq and OpenRouter (free tiers), Gemini through `@google/genai`, Vitest.
 
 ## Setup
 1. `npm install`
@@ -15,9 +15,13 @@ Next.js (App Router), TypeScript, zod, Gemini through `@google/genai`, Vitest.
 
 | Variable | Meaning |
 |---|---|
-| `GEMINI_API_KEYS` | One or more keys, comma separated |
-| `GEMINI_MODEL` | Model ID (default `gemini-3.8-flash`) |
+| `AI_PROVIDERS` | Order to try (default `groq,openrouter,gemini`) |
+| `GROQ_API_KEYS`, `GROQ_MODEL` | Groq keys and model (default `openai/gpt-oss-120b`) |
+| `OPENROUTER_API_KEYS`, `OPENROUTER_MODEL` | OpenRouter keys and a free model (default `openrouter/free`) |
+| `GEMINI_API_KEYS`, `GEMINI_MODEL` | Gemini keys and model (default `gemini-3.8-flash`) |
 | `SESSION_SECRET` | Random string, at least 16 characters |
+
+At least one provider needs a key. Key variables accept a comma separated list.
 
 `npm test` runs the tests offline with a mock AI. `npm run build` builds the app.
 
@@ -60,7 +64,7 @@ Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.0).
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.
 
-Both use structured JSON output, validated with zod, with one retry.
+Both ask for JSON output, validated with zod, with one retry.
 
 ## Safety
 - Learner text is delimited and treated as data; known injection phrases are also caught by rules.
@@ -69,21 +73,23 @@ Both use structured JSON output, validated with zod, with one retry.
 - The run state is HMAC-signed, so the browser cannot edit it.
 - The reference solution is sent only at the reveal.
 
-## API key rotation
-Keys are tried in turn, starting with the last one that worked, with an 8 s limit per key and 20 s overall. Keys are never logged. Gemini quota is counted per Google Cloud project, so keys from the same project add no capacity.
+## Providers and key rotation
+Every key of every provider forms one list, in `AI_PROVIDERS` order. A call tries them in turn, starting with the last one that worked, and moves on after an error, a timeout or a badly shaped reply. Limits are 8 s per attempt and 20 s overall. Keys are never logged.
+
+Groq and OpenRouter share one request format (`openaiCompatible.ts`). The JSON schema is written into the prompt and the reply is validated with zod. Paid OpenRouter models are refused. Free-tier limits are generally counted per account, so extra keys from one account add little.
 
 ## Fallback
 If every attempt at the AI fails, a rule-based evaluator and fixed texts are used and the response has `fallback: true`, which the interface must label. The same flow rules apply.
 
 ## Privacy
-No accounts, database or analytics. Learner text is not logged. It is sent to Gemini; free-tier data may be used by Google, so do not enter personal information.
+No accounts, database or analytics. Learner text is not logged. It is sent to the configured AI provider; free tiers may retain or use data, so do not enter personal information.
 
 ## Known limitations
 - An old signed token could be replayed. An in-memory check blocks this only within one running server instance.
 - Fallback mode is much stricter about wording than the AI and may reject valid tables or phrasing.
 - The number check is a safety net, not proof of understanding.
 - There is no rate limiting.
-- Model behaviour and free-tier limits vary.
+- Model behaviour and free-tier limits vary. `openrouter/free` picks a model automatically, so its quality varies most.
 - A message over 2,000 characters is refused and does not use a turn.
 - An empty message is redirected with a fixed text, without calling the model.
 

@@ -1,11 +1,11 @@
 // POST /api/turn: processes one learner message or a Show Solution click.
-import { createGeminiProvider } from "@/backend/ai/gemini";
+import { createAiProvider } from "@/backend/ai/aiProvider";
 import { handleTurn } from "@/backend/services/runService";
 
 export const maxDuration = 60;
 
 // Created once so the key rotator remembers which key worked last.
-const provider = createGeminiProvider();
+const provider = createAiProvider();
 
 export async function POST(request: Request) {
   try {

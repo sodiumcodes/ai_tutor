@@ -1,9 +1,11 @@
-// The contract any AI provider must follow, so Gemini can be swapped or replaced by a mock in tests.
+// The contract any AI provider must follow, so providers can be swapped or replaced by a mock in tests.
 
 export type ModelRequest = {
   system: string;
   user: string;
   schema: object;
+  // Lets the provider reject a badly shaped reply and try another key.
+  isValid?: (text: string) => boolean;
 };
 
 export interface LLMProvider {

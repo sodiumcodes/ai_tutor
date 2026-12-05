@@ -25,11 +25,19 @@ type Reading = { inputType: InputType; evaluation?: Evaluation; fallback: boolea
 
 // Calls the model and validates the JSON. Tries twice, then throws.
 async function askModel<T>(provider: LLMProvider, user: string, schema: z.ZodType<T>): Promise<T> {
+  const parse = (raw: string) => schema.parse(JSON.parse(raw));
+  const isValid = (raw: string) => {
+    try {
+      parse(raw);
+      return true;
+    } catch {
+      return false;
+    }
+  };
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = await provider.generate({ system: SYSTEM_PROMPT, user, schema: z.toJSONSchema(schema) });
-      return schema.parse(JSON.parse(raw));
+      return parse(await provider.generate({ system: SYSTEM_PROMPT, user, schema: z.toJSONSchema(schema), isValid }));
     } catch (error) {
       lastError = error;
     }
