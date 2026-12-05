@@ -39,11 +39,20 @@ export function Flowchart({ steps, frames }: Props) {
     const list = deck.current;
     const card = list?.lastElementChild as HTMLElement | null;
     if (!follow.current || !list || !card) return;
-    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-    const naturalTop = list.getBoundingClientRect().top + window.scrollY + position * (card.offsetHeight + gap);
+    // The newest card is always last, so its unstuck place is at the bottom of the list.
+    const naturalTop = list.getBoundingClientRect().bottom + window.scrollY - card.offsetHeight;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: naturalTop - FIRST_TOP - position * TOP_STEP, behavior: calm ? "auto" : "smooth" });
   }, [position]);
+
+  // If the learner scrolls while it is playing, pause, so the page is not pulled away from them.
+  useEffect(() => {
+    if (!playing) return;
+    const pause = () => setPlaying(false);
+    const events = ["wheel", "touchmove"] as const;
+    events.forEach((name) => window.addEventListener(name, pause, { passive: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, pause));
+  }, [playing]);
 
   function goTo(next: number) {
     follow.current = true;
@@ -73,8 +82,9 @@ export function Flowchart({ steps, frames }: Props) {
         {frames.slice(0, position + 1).map((frame, index) => (
           <li
             key={index}
-            style={{ top: FIRST_TOP + index * TOP_STEP }}
-            className="card-in sticky flex h-[23rem] flex-col gap-3 overflow-y-auto rounded-[2rem] border border-hairline bg-ground p-4 shadow-[0_-6px_24px_-6px_rgb(0_0_0/0.12)] sm:p-5"
+            // The bottom margin makes every card let go at the same moment, so the deck moves as one.
+            style={{ top: FIRST_TOP + index * TOP_STEP, marginBottom: (position - index) * TOP_STEP }}
+            className="card-in sticky flex h-[27rem] shrink-0 flex-col gap-3 overflow-hidden rounded-[2rem] border border-hairline bg-ground p-4 shadow-[0_-6px_24px_-6px_rgb(0_0_0/0.12)] sm:h-[23rem] sm:p-5"
           >
             <p className="label !text-primary-deep">
               Round {roundAt(index)} of {rounds} · Step {index + 1} of {frames.length}
