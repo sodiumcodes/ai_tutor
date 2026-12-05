@@ -1,0 +1,49 @@
+// The practice area: the pinned problem on one side, the conversation and results on the other.
+"use client";
+
+import { useTutorRun } from "../useTutorRun";
+import { Chat } from "./Chat";
+import { FallbackBanner } from "./FallbackBanner";
+import { MessageInput } from "./MessageInput";
+import { ProblemCard } from "./ProblemCard";
+import { RunStatus } from "./RunStatus";
+import { SolutionTable } from "./SolutionTable";
+import { SummaryCard } from "./SummaryCard";
+
+export function TutorWorkspace() {
+  const { data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution } = useTutorRun();
+  const active = data?.run.status === "active";
+
+  return (
+    <section id="practice" aria-label="Practice" className="column mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)]">
+      {/* Sticky so the problem stays visible while the conversation scrolls. */}
+      <div className="sticky top-0 z-10 max-h-[70vh] lg:self-start overflow-y-auto bg-ground lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+        <ProblemCard />
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-5">
+        {data && <RunStatus run={data.run} />}
+        {usedFallback && <FallbackBanner />}
+        <Chat history={data?.run.history ?? []} pending={pending} />
+
+        {busy && (
+          <p role="status" className="label animate-pulse">
+            {data ? "The tutor is thinking… this can take a little while." : "Starting a new run…"}
+          </p>
+        )}
+        {error && (
+          <div role="alert" className="flex flex-col gap-3 border border-red-800 p-4">
+            <p className="text-sm leading-5 text-red-800">{error}</p>
+            <button type="button" onClick={() => void newRun()} className="button button-secondary sm:self-start">
+              Start New Run
+            </button>
+          </div>
+        )}
+
+        {active && <MessageInput key={data.run.runId} busy={busy} onSend={sendMessage} onShowSolution={() => void showSolution()} />}
+        {data?.solution && <SolutionTable solution={data.solution} />}
+        {data?.summary && <SummaryCard summary={data.summary} onNewRun={() => void newRun()} />}
+      </div>
+    </section>
+  );
+}
