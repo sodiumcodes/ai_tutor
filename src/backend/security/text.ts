@@ -6,7 +6,7 @@ const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "sev
 export function normalizeText(text: string): string {
   let result = text.toLowerCase().replace(/[’‘]/g, "'");
   NUMBER_WORDS.forEach((word, digit) => {
-    result = result.replace(new RegExp(`\b${word}\b`, "g"), String(digit));
+    result = result.replace(new RegExp("\\b" + word + "\\b", "g"), String(digit));
   });
   return result;
 }
