@@ -1,4 +1,4 @@
-// One card of the deck: the active flowchart box, its answers, what happened and the array at that moment.
+// One step card: the active flowchart box, its answers, what happened and the array at that moment.
 import type { FlowStep, WalkFrame } from "@/shared/types";
 import { ArrayStrip } from "./ArrayStrip";
 
