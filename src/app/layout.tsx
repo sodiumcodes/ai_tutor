@@ -1,10 +1,10 @@
 // Root HTML layout: loads the fonts and global styles.
 import type { Metadata } from "next";
-import { Anybody, Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Outfit, Reenie_Beanie } from "next/font/google";
 import "./globals.css";
 
-const anybody = Anybody({ subsets: ["latin"], variable: "--font-anybody" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+const reenie = Reenie_Beanie({ subsets: ["latin"], weight: "400", variable: "--font-reenie" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
@@ -14,8 +14,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${anybody.variable} ${inter.variable} ${geistMono.variable}`}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={`${outfit.variable} ${reenie.variable} ${geistMono.variable}`}>
+      <body className="antialiased">
+        <div aria-hidden="true" className="blob -left-24 top-10 bg-[#ffe4e1]" />
+        <div aria-hidden="true" className="blob -right-24 top-64 bg-[#e6e6fa] [animation-delay:-3s]" />
+        {children}
+        <div aria-hidden="true" className="grain" />
+      </body>
     </html>
   );
 }

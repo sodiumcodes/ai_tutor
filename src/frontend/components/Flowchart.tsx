@@ -67,7 +67,7 @@ export function Flowchart({ steps, frames }: Props) {
                 type="button"
                 onClick={() => jumpToBox(index)}
                 aria-current={active ? "step" : undefined}
-                className={`w-full cursor-pointer p-2.5 text-center transition-colors ${active ? "border-2 border-ink bg-ink text-ground" : question ? "border-2 border-primary bg-ground hover:bg-panel" : "border border-hairline bg-panel hover:bg-hairline"}`}
+                className={`w-full cursor-pointer rounded-2xl p-3 text-center transition-colors ${active ? "border-2 border-ink bg-ink text-ground" : question ? "border-2 border-primary bg-ground hover:bg-panel" : "border border-hairline bg-panel hover:bg-hairline"}`}
               >
                 <span className={`label block ${active ? "!text-ground" : ""}`}>
                   {question ? "◆ Question" : "■ Step"}
@@ -80,7 +80,7 @@ export function Flowchart({ steps, frames }: Props) {
                   {step.branches.map((branch) => {
                     const taken = active && frame.answer === branch.answer;
                     return (
-                      <li key={branch.answer} className={`p-2 text-center text-sm leading-5 ${taken ? "border-2 border-ink bg-primary" : "border border-dashed border-ink/40"}`}>
+                      <li key={branch.answer} className={`rounded-2xl p-2 text-center text-sm leading-5 ${taken ? "border-2 border-ink bg-primary" : "border border-dashed border-ink/40"}`}>
                         <span className="label !text-ink">{taken ? "✓ " : ""}{branch.answer} → </span>
                         {branch.text}
                       </li>
@@ -94,7 +94,7 @@ export function Flowchart({ steps, frames }: Props) {
       </ol>
 
       {/* The array and controls stay at the bottom of the window while the chart scrolls. */}
-      <div className="flex flex-col gap-3 border border-ink/30 bg-ground p-3 [@media(min-height:640px)]:sticky [@media(min-height:640px)]:bottom-0">
+      <div className="flex flex-col gap-3 rounded-3xl border border-hairline bg-ground p-4 shadow-soft [@media(min-height:640px)]:sticky [@media(min-height:640px)]:bottom-0">
         <ArrayStrip low={frame.low} high={frame.high} mid={frame.mid} />
         <p aria-live="polite" className="min-h-12 text-sm leading-5 sm:text-base sm:leading-6">
           <span className="label">Step {position + 1} of {frames.length}: </span>

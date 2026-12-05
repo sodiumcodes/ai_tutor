@@ -36,14 +36,14 @@ export function MessageInput({ busy, language, onSend, onShowSolution }: Props) 
         Your reasoning
       </label>
       {/* Ready-made questions. A click sends one to the tutor like any typed message. */}
-      <div lang={language} className="flex flex-wrap gap-2">
+      <div lang={language} className="flex gap-3 overflow-x-auto pb-2">
         {LANGUAGES[language].suggestions.map((question) => (
           <button
             key={question}
             type="button"
             disabled={busy}
             onClick={() => void onSend(question)}
-            className="min-h-11 cursor-pointer border border-primary bg-white/70 px-4 text-sm enabled:hover:bg-panel disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-14 shrink-0 cursor-pointer rounded-3xl border border-hairline bg-white px-5 text-base shadow-soft enabled:hover:text-primary-deep disabled:cursor-not-allowed disabled:opacity-50"
           >
             {question}
           </button>
@@ -64,7 +64,7 @@ export function MessageInput({ busy, language, onSend, onShowSolution }: Props) 
         aria-describedby="answer-help"
         aria-invalid={tooLong}
         placeholder="Start with low and high, then walk through each step…"
-        className="w-full resize-y border border-ink/40 bg-white/70 p-4 text-base leading-6 placeholder:text-body"
+        className="w-full resize-y rounded-3xl border border-ink/30 bg-white p-5 text-base leading-6 placeholder:text-body"
       />
       <p id="answer-help" className={`label ${tooLong ? "!text-red-800" : ""}`}>
         {tooLong ? "Too long, please shorten it. " : "Ctrl + Enter sends. Every message uses a turn. "}

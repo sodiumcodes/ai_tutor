@@ -8,8 +8,6 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        {/* Kept for screen readers and page structure; the page opens straight onto the practice area. */}
-        <h1 className="sr-only">Binary Search practice with an AI tutor</h1>
         <TutorWorkspace />
       </main>
       <SiteFooter />

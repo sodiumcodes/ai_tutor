@@ -1,21 +1,23 @@
-/* Design system: cool fog ground, slate ink, one sky-blue accent, square corners and no shadows. */
+/* Design system "Softly": warm paper ground, soft pastels, coral accent, round corners and a grain texture. */
 @import "tailwindcss";
 
 @theme inline {
-  --color-ground: #f4f7fa;
-  --color-ink: #14181d;
-  /* Ink at a strength that stays readable on tinted panels. */
-  --color-body: #4a5058;
-  --color-primary: #4e9be8;
-  /* A slightly deeper blue than the reference, so small labels meet WCAG AA contrast. */
-  --color-primary-deep: #2765ae;
-  --color-panel: #e7ecf2;
-  --color-secondary: #e6edf4;
-  --color-hairline: #d5dee8;
-  --color-plate: #f2f1e8;
-  --font-display: var(--font-anybody), sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-ground: #fdfcf8;
+  --color-ink: #292524;
+  /* Muted text, darkened a little so it stays readable on the pastel panels. */
+  --color-body: #57534e;
+  --color-primary: #ffb7b2;
+  /* A deep coral for small labels and focus rings, to meet WCAG AA contrast. */
+  --color-primary-deep: #9f3d38;
+  --color-panel: #e8efe8;
+  --color-secondary: #ffffff;
+  --color-hairline: #e7e5e4;
+  --color-plate: #efedf4;
+  --font-display: var(--font-outfit), system-ui, sans-serif;
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-script: var(--font-reenie), cursive;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-soft: 0 4px 20px -2px rgb(0 0 0 / 0.05);
 }
 
 @layer base {
@@ -38,32 +40,81 @@
 
 @layer components {
   .column {
-    @apply mx-auto w-full max-w-[1064px] px-5;
+    @apply mx-auto w-full max-w-[1064px] px-4 sm:px-5;
   }
-  /* Small uppercase monospace label used for captions. */
+  /* Small muted caption. */
   .label {
-    @apply font-mono text-[11px] uppercase leading-4 tracking-[0.3px] text-body;
+    @apply text-[13px] font-medium leading-5 text-body;
   }
   .heading {
-    @apply font-display text-[28px] font-light leading-8 tracking-[-1px] sm:text-[40px] sm:leading-[44px] sm:tracking-[-1.6px];
+    @apply font-display text-[28px] font-medium leading-8 tracking-[-0.025em] sm:text-[40px] sm:leading-[44px];
   }
   .button {
-    @apply inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 px-5 py-3.5 font-display text-xs uppercase tracking-[0.48px] text-ink sm:w-auto;
-    @apply disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-ink transition sm:w-auto;
+    @apply enabled:hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .button-primary {
-    @apply bg-primary enabled:hover:brightness-105;
+    @apply bg-primary shadow-soft;
   }
   .button-secondary {
-    @apply border border-hairline bg-secondary enabled:hover:bg-hairline;
+    @apply border border-hairline bg-secondary enabled:hover:bg-plate;
   }
-  /* Printed halftone dot texture. */
-  .halftone {
-    background-color: var(--color-plate);
-    background-image: radial-gradient(circle, #7d8b9c 0.9px, transparent 1.2px), radial-gradient(circle, #7d8b9c 0.9px, transparent 1.2px);
-    background-size: 5px 5px;
-    background-position: 0 0, 2.5px 2.5px;
+  /* Paper grain over the whole window. It never blocks clicks. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+  /* Large blurred colour shapes that drift behind the page. */
+  .blob {
+    position: fixed;
+    z-index: -10;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: 0.6;
+    pointer-events: none;
+    animation: drift 6s ease-in-out infinite;
+  }
+  /* New content eases up into place. */
+  .rise {
+    animation: rise 0.8s ease both;
+  }
+  /* The tutor moves for a few seconds when the page opens, then stays still. */
+  .tutor-bob {
+    animation: bob 1.4s ease-in-out 3;
+  }
+  .tutor-wave {
+    transform-origin: 90px 92px;
+    animation: wave 0.7s ease-in-out 6;
+  }
+  .tutor-blink {
+    transform-origin: 60px 54px;
+    animation: blink 2.1s ease-in-out 2;
+  }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(-10px); }
+  50% { transform: translateY(10px); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(30px); }
+}
+@keyframes bob {
+  50% { transform: translateY(-7px); }
+}
+@keyframes wave {
+  50% { transform: rotate(-18deg); }
+}
+@keyframes blink {
+  45%, 55% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

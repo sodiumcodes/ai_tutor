@@ -2,7 +2,7 @@
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="label flex items-center gap-2 !text-primary-deep">
-      <span className="size-1.5 shrink-0 bg-primary" aria-hidden="true" />
+      <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
       {children}
     </p>
   );

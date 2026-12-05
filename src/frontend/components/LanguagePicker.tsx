@@ -11,7 +11,7 @@ export function LanguagePicker({ language, onChange }: { language: Language; onC
         id="language"
         value={language}
         onChange={(event) => onChange(event.target.value as Language)}
-        className="min-h-11 border border-ink/40 bg-ground px-3 text-sm"
+        className="min-h-11 rounded-full border border-ink/30 bg-white px-4 text-sm"
       >
         {LANGUAGE_CODES.map((code) => (
           <option key={code} value={code}>

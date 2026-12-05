@@ -9,7 +9,7 @@ export function Heart({ used }: { used: boolean }) {
         d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.5 7.6 4.5c1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6C19 4.500 21 6.600 21 9.200c0 3.400-2.500 6.800-9 11.300Z"
         strokeWidth="1.6"
         strokeLinejoin="round"
-        {...(used ? USED : { fill: "#e5484d", stroke: "#b4232a" })}
+        {...(used ? USED : { fill: "#ff8a84", stroke: "#9f3d38" })}
       />
     </svg>
   );

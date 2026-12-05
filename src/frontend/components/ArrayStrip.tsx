@@ -14,7 +14,7 @@ export function ArrayStrip({ low, high, mid }: Props) {
         return (
           <div key={value} className="text-center font-mono">
             <div
-              className={`border py-2 text-sm transition-colors ${index === mid ? "border-ink bg-primary" : outside ? "border-hairline text-body line-through" : "border-ink/40 bg-panel"}`}
+              className={`rounded-lg border py-2 text-sm transition-colors ${index === mid ? "border-ink bg-primary" : outside ? "border-hairline text-body line-through" : "border-ink/40 bg-panel"}`}
             >
               {value}
             </div>

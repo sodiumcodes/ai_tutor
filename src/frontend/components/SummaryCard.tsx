@@ -21,12 +21,12 @@ export function SummaryCard({ summary, onNewRun }: { summary: Summary; onNewRun:
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
 
   return (
-    <section aria-labelledby="summary-title" className="flex flex-col gap-5 border border-hairline bg-panel p-5">
+    <section aria-labelledby="summary-title" className="rise flex -rotate-1 flex-col gap-5 rounded-[2rem] border border-hairline bg-white p-6 shadow-soft">
       <Eyebrow>Run summary</Eyebrow>
       <h2 id="summary-title" ref={title} tabIndex={-1} className="heading">
         {summary.label}
       </h2>
-      <p className={`label inline-flex w-fit items-center gap-2 px-3 py-1.5 !text-ink ${badge.style}`}>
+      <p className={`label inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 !text-ink ${badge.style}`}>
         <span aria-hidden="true">{badge.symbol}</span> Understanding level
       </p>
       <div>
@@ -37,6 +37,9 @@ export function SummaryCard({ summary, onNewRun }: { summary: Summary; onNewRun:
         <h3 className="label">Next step</h3>
         <p className="mt-1 text-base leading-6">{summary.nextStep}</p>
       </div>
+      <p aria-hidden="true" className="flex items-center gap-3 font-script text-2xl text-body">
+        <span className="h-px w-8 bg-body" /> your learning note
+      </p>
       <button type="button" onClick={onNewRun} className="button button-primary sm:self-start">
         Start New Run <ArrowIcon />
       </button>

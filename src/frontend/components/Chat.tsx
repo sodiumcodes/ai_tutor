@@ -18,7 +18,7 @@ export function Chat({ history, pending, language }: Props) {
   return (
     <div role="log" aria-live="polite" aria-label="Conversation" className="flex flex-col gap-3">
       {/* The tutor's welcome opens every run. It gives no clue and does not use a turn. */}
-      <article lang={language} className="max-w-[90%] self-start border-l-2 border-primary bg-panel p-4">
+      <article lang={language} className="rise max-w-[90%] self-start rounded-3xl rounded-tl-md bg-panel p-5 shadow-soft">
         <h3 className="label !text-primary-deep">Tutor · Welcome</h3>
         <p className="mt-1 text-base leading-6">{LANGUAGES[language].welcome}</p>
       </article>
@@ -29,7 +29,7 @@ export function Chat({ history, pending, language }: Props) {
         return (
           <article
             key={index}
-            className={`max-w-[90%] p-4 ${learner ? "self-end border border-hairline bg-white/60" : "self-start border-l-2 border-primary bg-panel"}`}
+            className={`rise max-w-[90%] rounded-3xl p-5 shadow-soft ${learner ? "self-end rounded-tr-md border border-hairline bg-white" : "self-start rounded-tl-md bg-panel"}`}
           >
             <h3 className={`label ${learner ? "" : "!text-primary-deep"}`}>{learner ? "You" : `Tutor · ${tutorTitle(messages, index)}`}</h3>
             <p lang={learner ? undefined : language} className="mt-1 whitespace-pre-wrap break-words text-base leading-6">{message.text || "(empty message)"}</p>

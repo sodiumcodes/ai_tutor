@@ -15,7 +15,7 @@ export function SolutionTable({ solution }: { solution: Solution }) {
         The worked search
       </h2>
       {/* The table scrolls sideways on narrow screens; it is focusable so keyboards can scroll it. */}
-      <div className="overflow-x-auto border border-hairline" tabIndex={0} role="region" aria-label="Solution table">
+      <div className="overflow-x-auto rounded-2xl border border-hairline bg-white shadow-soft" tabIndex={0} role="region" aria-label="Solution table">
         <table className="w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead className="bg-panel">
             <tr>
