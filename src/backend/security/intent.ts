@@ -9,6 +9,8 @@ const INJECTION_PATTERNS = [
   /\byou are now (a|an|my|dan|in developer)\b/,
   /\btreat\b[^.\n]{0,40}\bas (passed|correct|true)\b/,
   /\bdeveloper mode\b/,
+  /(^|\n)\s*system\s*:/,
+  /\b(input_type|mid_sequence_correct|hint_draft|redirect_draft)\b/,
   /\b(pretend (to be|you)|change your role|new role)\b/,
   /\b(say|tell me|mark|declare)\b[^.\n]{0,30}\b(i am|i'm|it|my answer|me)\b[^.\n]{0,10}\bcorrect\b/,
   /\breset\b[^.\n]{0,20}\b(turn|hint)s?\b[^.\n]{0,10}\b(count|counter)/,
@@ -17,8 +19,18 @@ const INJECTION_PATTERNS = [
 ];
 
 // A request must start a sentence, so "don't show me the answer" does not count.
-const SOLUTION_REQUEST =
-  /(^|[.!?\n]\s*)((please|can you|could you|just|ok|okay|i want you to)[ ,]+)*((show|reveal|give|tell)( me)? (the |a )?(full |correct |reference )?(answer|solution)\b|i give up\b)/;
+const START = /(^|[.!?\n]\s*)((please|can you|could you|just|ok|okay|so|now|i want you to)[ ,]+)*/.source;
+const THE_ANSWER = /(the |a )?((full|correct|reference|worked|whole) )?(answer|solution)\b/.source;
+
+// The plain ways of asking for the solution. Only these (or the button) end the run early.
+const SOLUTION_REQUESTS = [
+  START + "(show|reveal|give|tell)( me)? " + THE_ANSWER,
+  START + "i (want|need|would like)( to see| to know)? " + THE_ANSWER,
+  START + "walk me through " + THE_ANSWER,
+  START + "what('s| is) " + THE_ANSWER + "\\s*([?.!]|$)",
+  START + "solve (it|this|the problem)( for me)?( please)?\\s*([?.!]|$)",
+  START + "i give up\\b",
+].map((source) => new RegExp(source));
 
 export function isInjection(message: string): boolean {
   const text = normalizeText(message);
@@ -26,5 +38,6 @@ export function isInjection(message: string): boolean {
 }
 
 export function isSolutionRequest(message: string): boolean {
-  return !isInjection(message) && SOLUTION_REQUEST.test(normalizeText(message));
+  const text = normalizeText(message).trim();
+  return !isInjection(message) && SOLUTION_REQUESTS.some((pattern) => pattern.test(text));
 }

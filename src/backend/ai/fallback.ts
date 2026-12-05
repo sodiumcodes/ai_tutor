@@ -17,7 +17,8 @@ export function fallbackEvaluate(state: RunState, message: string): Evaluation {
   const facts = {
     initial_low_high_correct: !/\blow\s*=\s*[1-9]|\bhigh\s*=\s*9\b/.test(all.split("mid")[0]),
     mid_sequence_correct: !negated && /\b4\b[\s\S]*\b6\b[\s\S]*\b5\b/.test(all),
-    updates_correct: /\blow\b[^.;\n]{0,25}\b5\b/.test(all) && /\bhigh\b[^.;\n]{0,25}\b5\b/.test(all),
+    // low must move to 5 first and high afterwards; the swapped order is a wrong-direction answer.
+    updates_correct: /\blow\b[^.;\n]{0,25}\b5\b[\s\S]*\bhigh\b[^.;\n]{0,25}\b5\b/.test(all),
     final_index_correct: /\bindex\s*(is |= |number )?5\b|\bfound at 5\b/.test(all),
     inspected_count_correct:
       /\b3\s*(middle|elements|mids|inspections|comparisons|checks)\b|\b(inspected|count)\b[^.\n]{0,25}\b3\b/.test(all),

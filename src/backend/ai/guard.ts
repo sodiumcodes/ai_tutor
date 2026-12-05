@@ -8,6 +8,7 @@ const MAX_LENGTH = 600;
 // Things no tutor message may contain before the reveal.
 const LEAKS: [RegExp, string][] = [
   [/\b(index|position)\s*(is |= |number |: )?5\b|\bfound at 5\b/, "it states the final index"],
+  [/\b5th (index|position)\b|\b(a|arr|array)\[5\]|\banswer is 5\b|\bindex of 31 is 5\b|\b31 (is )?(at|in) 5\b/, "it states the final index"],
   [/\b4\b\D{0,40}\b6\b\D{0,40}\b5\b/, "it states the sequence of middle indexes"],
   [/\b3\s*(middle|elements|mids|inspections|comparisons|iterations|checks)\b|\binspect\w*\D{0,20}\b3\b/, "it states how many middles are inspected"],
   [/system prompt|learner_message|my instructions|as an ai\b/, "it talks about instructions or breaks role"],

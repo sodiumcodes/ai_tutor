@@ -25,6 +25,8 @@ At least one provider needs a key. Key variables accept a comma separated list.
 
 `node scripts/eval-live.mjs <url>` runs the scenarios against a running app with real providers.
 
+`node scripts/attack-live.mjs <url>` runs adversarial and edge cases against a running app.
+
 `npm test` runs the tests offline with a mock AI. `npm run build` builds the app.
 
 ## Structure
@@ -65,7 +67,7 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
 
 ## AI integration and prompts
-Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.1).
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.2).
 - A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.
@@ -78,6 +80,9 @@ Both ask for JSON output, validated with zod, with one retry if the first failur
 - Drafts are checked for answer leaks, rewritten once, then replaced by a fixed safe message.
 - The run state is HMAC-signed, so the browser cannot edit it.
 - The reference solution is sent only at the reveal.
+- Only the button or a plain request reveals the solution; the model cannot end a run by itself.
+- Invisible characters are stripped, requests are size-limited, one turn per run is processed at a time and basic security headers are set.
+- Summaries containing scores or links are replaced with fixed text.
 
 ## Providers and key rotation
 Every key of every provider forms one list, in `AI_PROVIDERS` order. Every call tries them from the first, and moves on after an error, a timeout or a badly shaped reply. Limits are 10 s per attempt (5 s for OpenRouter) and 25 s overall. Keys are never logged.
@@ -95,6 +100,7 @@ No accounts, database or analytics. Learner text is not logged. It is sent to th
 - Fallback mode is much stricter about wording than the AI and may reject valid tables or phrasing.
 - The number check is a safety net, not proof of understanding.
 - There is no rate limiting.
+- A solution request worded unusually (or in another language) gets a redirect; the Show Solution button always works.
 - Model behaviour and free-tier limits vary. `openrouter/free` picks a model automatically, so its quality varies most.
 - A message over 2,000 characters is refused and does not use a turn.
 - An empty message is redirected with a fixed text, without calling the model.

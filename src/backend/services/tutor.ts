@@ -63,8 +63,11 @@ async function readMessage(state: RunState, message: string, provider: LLMProvid
     evaluation = fallbackEvaluate(state, message);
     fallback = true;
   }
-  // The rule-based check overrides the model for injection attempts.
-  const inputType = isInjection(message) ? "injection" : evaluation.input_type;
+  // The model cannot end the run by calling something a solution request: plain requests were
+  // already caught by the rules above, so anything else only gets a redirect.
+  let inputType: InputType = evaluation.input_type === "solution_request" ? "off_topic" : evaluation.input_type;
+  // The rule-based check also overrides the model for injection attempts.
+  if (isInjection(message)) inputType = "injection";
   return { inputType, evaluation, fallback };
 }
 
@@ -131,6 +134,11 @@ async function finishRun(state: RunState, provider: LLMProvider) {
   } catch {
     wrapUp = fallbackWrapUp(state);
     fallback = true;
+  }
+  // Scores, links or talk about instructions are never shown; the fixed text replaces them.
+  const unsafe = /%|\bscore\b|system prompt|https?:/i;
+  if (unsafe.test(`${wrapUp.evidence_explanation} ${wrapUp.solution_explanation} ${wrapUp.next_step}`)) {
+    wrapUp = fallbackWrapUp(state);
   }
   // With no attempt there is nothing to praise, so a fixed sentence is used.
   const evidence = state.attempts.length ? wrapUp.evidence_explanation : fallbackWrapUp(state).evidence_explanation;

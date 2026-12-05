@@ -13,6 +13,9 @@ import { runTurn, type TurnResult } from "./tutor";
 
 export type ApiResult = { status: number; body: TurnResponse | { error: string } };
 
+// Runs that have a turn being processed right now (kept in memory, per server instance).
+const runsInProgress = new Set<string>();
+
 const token = z.string().min(1).max(100_000);
 const turnRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("message"), token, message: z.string() }),
@@ -50,8 +53,15 @@ export async function handleTurn(body: unknown, provider: LLMProvider): Promise<
     if (message.length > MAX_MESSAGE_LENGTH) return fail(400, `Please keep it under ${MAX_MESSAGE_LENGTH} characters.`);
   }
 
-  const input = request.action === "message" ? { action: request.action, message } : { action: request.action };
-  const result = await runTurn(state, input, provider);
-  rememberTurn(result.state.runId, result.state.turnCount);
-  return respond(result);
+  // Only one turn per run at a time, so parallel requests cannot collect extra hints.
+  if (runsInProgress.has(state.runId)) return fail(409, "A turn is already being processed.");
+  runsInProgress.add(state.runId);
+  try {
+    const input = request.action === "message" ? { action: request.action, message } : { action: request.action };
+    const result = await runTurn(state, input, provider);
+    rememberTurn(result.state.runId, result.state.turnCount);
+    return respond(result);
+  } finally {
+    runsInProgress.delete(state.runId);
+  }
 }
