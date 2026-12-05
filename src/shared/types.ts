@@ -1,0 +1,56 @@
+// Shapes of the data that the backend and frontend exchange.
+
+export type Label = "Demonstrated Understanding" | "Developing" | "Getting Started";
+
+export type MessageKind = "hint" | "clarify" | "redirect" | "solution" | "summary";
+
+export type Message = {
+  role: "learner" | "tutor";
+  text: string;
+  kind?: MessageKind;
+};
+
+export type SolutionRow = {
+  iteration: number;
+  low: number;
+  high: number;
+  mid: number;
+  value: number;
+  decision: string;
+};
+
+// Sent to the browser only after the solution is revealed.
+export type Solution = {
+  rows: SolutionRow[];
+  finalIndex: number;
+  inspectedCount: number;
+  explanation: string;
+};
+
+export type Summary = {
+  label: Label;
+  evidence: string;
+  nextStep: string;
+};
+
+// The part of the run state the browser is allowed to see.
+export type RunView = {
+  runId: string;
+  status: "active" | "completed";
+  turnCount: number;
+  hintCount: number;
+  history: Message[];
+};
+
+// Reply from both /api/run and /api/turn.
+export type TurnResponse = {
+  token: string;
+  run: RunView;
+  solution?: Solution;
+  summary?: Summary;
+  fallback: boolean;
+};
+
+export type TurnRequest =
+  | { token: string; action: "message"; message: string }
+  | { token: string; action: "show_solution" };

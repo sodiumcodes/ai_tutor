@@ -1,0 +1,9 @@
+# Files that must never be committed: dependencies, build output and secrets.
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+# Organiser's problem statement, kept local only.
+*.pdf
