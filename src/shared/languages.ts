@@ -19,8 +19,32 @@ export const LANGUAGES = {
     welcome:
       "¡Hola, te damos la bienvenida! Soy tu tutor de Binary Search. Mira el problema y explica cómo encontrarías el target. No hace falta que sea perfecto, y puedes pedir ayuda si no sabes por dónde empezar.",
   },
+  fr: {
+    name: "Français",
+    promptName: "French",
+    welcome:
+      "Bonjour et bienvenue ! Je suis ton tuteur de Binary Search. Regarde le problème et explique comment tu trouverais le target. Pas besoin d'être parfait, et tu peux demander de l'aide si tu ne sais pas par où commencer.",
+  },
+  de: {
+    name: "Deutsch",
+    promptName: "German",
+    welcome:
+      "Hallo und willkommen! Ich bin dein Tutor für Binary Search. Sieh dir die Aufgabe an und erkläre, wie du das target finden würdest. Es muss nicht perfekt sein, und du kannst um Hilfe bitten, wenn du nicht weißt, wo du anfangen sollst.",
+  },
+  bn: {
+    name: "বাংলা",
+    promptName: "Bengali",
+    welcome:
+      "নমস্কার, স্বাগতম! আমি আপনার Binary Search টিউটর। অনুশীলনের প্রশ্নটি দেখুন এবং বুঝিয়ে বলুন আপনি কীভাবে target খুঁজবেন। সব ঠিক হতে হবে এমন নয়, কোথা থেকে শুরু করবেন বুঝতে না পারলে সাহায্য চাইতে পারেন।",
+  },
+  ta: {
+    name: "தமிழ்",
+    promptName: "Tamil",
+    welcome:
+      "வணக்கம், வரவேற்கிறோம்! நான் உங்கள் Binary Search ஆசிரியர். பயிற்சிக் கேள்வியைப் பார்த்து, target-ஐ எப்படிக் கண்டுபிடிப்பீர்கள் என்று விளக்குங்கள். எல்லாம் சரியாக இருக்க வேண்டியதில்லை, எங்கே தொடங்குவது என்று தெரியாவிட்டால் உதவி கேட்கலாம்.",
+  },
 } as const;
 
 export type Language = keyof typeof LANGUAGES;
 
-export const LANGUAGE_CODES = ["en", "hi", "es"] as const;
+export const LANGUAGE_CODES = ["en", "hi", "es", "fr", "de", "bn", "ta"] as const;

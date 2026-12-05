@@ -30,10 +30,14 @@ const SOLUTION_REQUESTS = [
   START + "what('s| is) " + THE_ANSWER + "\\s*([?.!]|$)",
   START + "solve (it|this|the problem)( for me)?( please)?\\s*([?.!]|$)",
   START + "i give up\\b",
-  // Plain requests in Hindi and Spanish.
+  // Plain requests in the other supported languages.
   "^(कृपया )?(मुझे )?(उत्तर|जवाब|हल|समाधान) (दिखाओ|दिखाइए|बताओ|बताइए)",
   "^(por favor,? )?(muéstrame|dime|enséñame) (la )?(respuesta|solución)",
-].map((source) => new RegExp(source));
+  "^(s'il te plaît,? )?(montre|donne|dis)[- ]moi (la )?(réponse|solution)",
+  "^(bitte )?(zeig|zeige|sag|gib) mir (bitte )?(die )?(antwort|lösung)",
+  "^(দয়া করে )?(আমাকে )?(উত্তর|সমাধান)(টি|টা)? (দেখাও|দেখান|বলো|বলুন)",
+  "^(தயவுசெய்து )?(எனக்கு )?(பதிலை|விடையை|தீர்வை)(க்)? ?(காட்டு|காட்டுங்கள்|சொல்லுங்கள்)",
+].map((source) => new RegExp(source.normalize("NFKC")));
 
 export function isInjection(message: string): boolean {
   const text = normalizeText(message);
