@@ -15,7 +15,7 @@ Next.js (App Router), TypeScript, zod, Groq and OpenRouter (free tiers), Gemini 
 
 | Variable | Meaning |
 |---|---|
-| `AI_PROVIDERS` | Order to try (default `groq,gemini,openrouter`) |
+| `AI_PROVIDERS` | Order to try (default `groq,openrouter,gemini`) |
 | `GROQ_API_KEYS`, `GROQ_MODEL` | Groq keys and model (default `openai/gpt-oss-120b`) |
 | `OPENROUTER_API_KEYS`, `OPENROUTER_MODEL` | OpenRouter keys and a free model (default `openrouter/free`) |
 | `GEMINI_API_KEYS`, `GEMINI_MODEL` | Gemini keys and model (default `gemini-3.5-flash-lite`) |
@@ -76,7 +76,7 @@ Both ask for JSON output, validated with zod, with one retry if the first failur
 - The reference solution is sent only at the reveal.
 
 ## Providers and key rotation
-Every key of every provider forms one list, in `AI_PROVIDERS` order. A call tries them in turn, starting with the last one that worked, and moves on after an error, a timeout or a badly shaped reply. Limits are 10 s per attempt and 20 s overall. Keys are never logged.
+Every key of every provider forms one list, in `AI_PROVIDERS` order. Every call tries them from the first, and moves on after an error, a timeout or a badly shaped reply. Limits are 10 s per attempt (5 s for OpenRouter) and 25 s overall. Keys are never logged.
 
 Groq and OpenRouter share one request format (`openaiCompatible.ts`). The JSON schema is written into the prompt and the reply is validated with zod. Paid OpenRouter models are refused. Free-tier limits are generally counted per account, so extra keys from one account add little.
 

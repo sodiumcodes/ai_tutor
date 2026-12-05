@@ -7,7 +7,7 @@ export type Target = { provider: ProviderName; model: string; apiKey: string };
 
 type Env = Record<string, string | undefined>;
 
-const DEFAULT_ORDER = "groq,gemini,openrouter";
+const DEFAULT_ORDER = "groq,openrouter,gemini";
 
 const SETTINGS: Record<ProviderName, { keys: string; model: string; defaultModel: string }> = {
   groq: { keys: "GROQ_API_KEYS", model: "GROQ_MODEL", defaultModel: "openai/gpt-oss-120b" },

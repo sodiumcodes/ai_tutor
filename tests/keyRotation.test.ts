@@ -9,7 +9,7 @@ describe("key rotation", () => {
     expect(readList(" a, b ,,")).toEqual(["a", "b"]);
     expect(readList(undefined)).toEqual([]);
   });
-  it("moves to the next key on failure and remembers it", async () => {
+  it("moves to the next key on failure and starts from the first key again next time", async () => {
     const rotate = createRotator(["bad", "good"]);
     const used: string[] = [];
     const call = async (key: string) => {
@@ -19,7 +19,7 @@ describe("key rotation", () => {
     };
     expect(await rotate(call)).toBe("ok");
     await rotate(call);
-    expect(used).toEqual(["bad", "good", "good"]);
+    expect(used).toEqual(["bad", "good", "bad", "good"]);
   });
   it("throws when every key fails", async () => {
     const rotate = createRotator(["a", "b"]);
