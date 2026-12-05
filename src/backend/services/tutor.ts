@@ -3,7 +3,8 @@ import { fallbackEvaluate, fallbackWrapUp } from "@/backend/ai/fallback";
 import { findProblem, type DraftKind } from "@/backend/ai/guard";
 import { buildEvaluatePrompt, buildWrapUpPrompt, SYSTEM_PROMPT } from "@/backend/ai/prompts";
 import type { LLMProvider } from "@/backend/ai/provider";
-import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "@/backend/ai/safeText";
+import { safeText } from "@/backend/ai/safeText";
+import { TRANSLATIONS } from "@/backend/ai/translations";
 import { evaluationSchema, wrapUpSchema, type Evaluation, type WrapUp } from "@/backend/ai/schemas";
 import {
   EXTENSION_NEXT_STEP, FINAL_INDEX, FLOWCHART, INSPECTED_COUNT, REFERENCE_EXPLANATION, REFERENCE_ROWS,
@@ -106,13 +107,13 @@ async function writeTutorText(
   before: RunState, message: string, kind: DraftKind, reading: Reading, provider: LLMProvider,
 ): Promise<string> {
   const level = before.hintCount === 0 ? 1 : 2;
-  const safe = kind === "hint" ? SAFE_HINTS[level] : kind === "clarify" ? SAFE_CLARIFY : safeRedirect(message);
+  const safe = safeText(kind, level, message, before.language);
   let evaluation = reading.evaluation;
   if (!evaluation || reading.fallback) return safe;
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const draft = draftFor(evaluation, kind);
-    const problem = before.hintsGiven.includes(draft) ? "it repeats an earlier hint" : findProblem(draft, kind, level);
+    const problem = before.hintsGiven.includes(draft) ? "it repeats an earlier hint" : findProblem(draft, kind, level, before.language);
     if (!problem) return draft;
     console.warn(`Tutor draft rejected (${kind}): ${problem}.`);
     if (attempt === 1) break;
@@ -144,10 +145,12 @@ async function finishRun(state: RunState, provider: LLMProvider) {
   const evidence = state.attempts.length ? wrapUp.evidence_explanation : fallbackWrapUp(state).evidence_explanation;
   const noGap = !state.solutionRevealed && state.misconceptions.length === 0;
 
+  const translated = state.language && state.language !== "en" ? TRANSLATIONS[state.language] : undefined;
+  const reason = translated ? translated.labelReason[state.label!] : labelReason(state.label!, state.hintCount);
   const summary: Summary = {
     label: state.label!,
-    evidence: `${labelReason(state.label!, state.hintCount)} ${evidence}`,
-    nextStep: noGap ? EXTENSION_NEXT_STEP : wrapUp.next_step,
+    evidence: `${reason} ${evidence}`,
+    nextStep: noGap ? (translated?.extensionStep ?? EXTENSION_NEXT_STEP) : wrapUp.next_step,
   };
   const solution: Solution | undefined = state.solutionRevealed
     ? {

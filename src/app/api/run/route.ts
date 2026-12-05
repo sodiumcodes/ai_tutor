@@ -3,9 +3,10 @@ import { startRun } from "@/backend/services/runService";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const { status, body } = startRun();
+    const input = await request.json().catch(() => null);
+    const { status, body } = startRun(input);
     return Response.json(body, { status });
   } catch (error) {
     console.error("Could not start a run:", error instanceof Error ? error.message : "unknown error");

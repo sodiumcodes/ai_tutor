@@ -8,6 +8,7 @@ import { createRunState, toRunView, type RunState } from "@/backend/flow/state";
 import { isOldState, rememberTurn } from "@/backend/security/replayGuard";
 import { sanitizeMessage } from "@/backend/security/sanitize";
 import { createToken, readToken } from "@/backend/security/sessionToken";
+import { LANGUAGE_CODES } from "@/shared/languages";
 import { MAX_MESSAGE_LENGTH } from "@/shared/problem";
 import type { TurnResponse } from "@/shared/types";
 import { runTurn, type TurnResult } from "./tutor";
@@ -34,8 +35,12 @@ function fail(status: number, error: string): ApiResult {
   return { status, body: { error } };
 }
 
-export function startRun(): ApiResult {
-  const state: RunState = createRunState(randomUUID());
+const runRequestSchema = z.object({ language: z.enum(LANGUAGE_CODES).default("en") });
+
+// An unknown or missing language falls back to English.
+export function startRun(body?: unknown): ApiResult {
+  const parsed = runRequestSchema.safeParse(body ?? {});
+  const state: RunState = createRunState(randomUUID(), parsed.success ? parsed.data.language : "en");
   return respond({ state, fallback: false });
 }
 

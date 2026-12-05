@@ -1,8 +1,10 @@
 // The state of one tutoring run, and how a fresh run is created.
+import type { Language } from "@/shared/languages";
 import type { Label, Message, RunView } from "@/shared/types";
 
 export type RunState = {
   runId: string;
+  language: Language;
   status: "active" | "completed";
   turnCount: number;
   hintCount: number;
@@ -16,9 +18,10 @@ export type RunState = {
   label?: Label;
 };
 
-export function createRunState(runId: string): RunState {
+export function createRunState(runId: string, language: Language = "en"): RunState {
   return {
     runId,
+    language,
     status: "active",
     turnCount: 0,
     hintCount: 0,

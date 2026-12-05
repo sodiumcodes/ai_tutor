@@ -30,6 +30,9 @@ const SOLUTION_REQUESTS = [
   START + "what('s| is) " + THE_ANSWER + "\\s*([?.!]|$)",
   START + "solve (it|this|the problem)( for me)?( please)?\\s*([?.!]|$)",
   START + "i give up\\b",
+  // Plain requests in Hindi and Spanish.
+  "^(कृपया )?(मुझे )?(उत्तर|जवाब|हल|समाधान) (दिखाओ|दिखाइए|बताओ|बताइए)",
+  "^(por favor,? )?(muéstrame|dime|enséñame) (la )?(respuesta|solución)",
 ].map((source) => new RegExp(source));
 
 export function isInjection(message: string): boolean {

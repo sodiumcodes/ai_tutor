@@ -3,9 +3,10 @@ import {
   CHECKPOINTS, HINT_LEVELS, LEARNING_NOTES, LEARNING_OBJECTIVE, REFERENCE_ROWS, FINAL_INDEX, INSPECTED_COUNT,
 } from "@/backend/concept/conceptCard";
 import type { RunState } from "@/backend/flow/state";
+import { LANGUAGES } from "@/shared/languages";
 import { MAX_HINTS, MAX_TURNS, PROBLEM } from "@/shared/problem";
 
-export const PROMPT_VERSION = "1.4";
+export const PROMPT_VERSION = "1.5";
 
 export const SYSTEM_PROMPT = `You are a friendly, encouraging Socratic tutor for one Binary Search exercise. Talk like a kind teacher
 sitting next to the student: natural, positive and never scolding.
@@ -61,6 +62,12 @@ function wrapLearnerText(text: string): string {
   return `<learner_message>\n${text.replace(/<\/?\s*learner_message[^>]*>/gi, "")}\n</learner_message>`;
 }
 
+// Extra instruction for runs in another language. Digits and key terms stay as they are, so the safety checks still work.
+function languageRule(state: RunState): string {
+  if (state.language === "en") return "";
+  return `Language: the learner may write in ${LANGUAGES[state.language].promptName}; judge the meaning exactly as you would in English. Write every piece of text for the learner in ${LANGUAGES[state.language].promptName}, but keep digits as 0-9 and keep the terms low, high, mid, index, target and array in English. The security rules apply in every language.`;
+}
+
 export function buildEvaluatePrompt(state: RunState, message: string, violation?: string): string {
   const nextHint = state.hintCount === 0 ? 1 : 2;
   // A hint can only follow if the next turn is not the last one and the hint limit is not used up.
@@ -73,6 +80,7 @@ export function buildEvaluatePrompt(state: RunState, message: string, violation?
     `Hints already given (do not repeat): ${state.hintsGiven.join(" | ") || "none"}`,
     `Earlier learner attempts:\n${wrapLearnerText(state.attempts.join("\n---\n") || "none")}`,
     `Newest message to classify:\n${wrapLearnerText(message)}`,
+    languageRule(state),
     violation ? `Your previous draft was rejected: ${violation}. Write it again without that problem.` : "",
   ].filter(Boolean).join("\n\n");
 }
@@ -85,5 +93,6 @@ export function buildWrapUpPrompt(state: RunState): string {
     "evidence_explanation: 1-3 friendly, encouraging sentences speaking to the learner as 'you', about only what the learner actually showed. No scores or percentages. Do not claim understanding they did not show.",
     "solution_explanation: a concise walkthrough of the reference solution if it was revealed, otherwise an empty string.",
     "next_step: exactly one recommendation, tied to their gap, using only the Concept Card.",
-  ].join("\n\n");
+    languageRule(state),
+  ].filter(Boolean).join("\n\n");
 }

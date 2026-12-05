@@ -21,13 +21,16 @@ const CLUE_WORDS = /\b(mid|middle|half|halve|halves|low|high|sorted|index|divide
 const VERDICT = /\b(you're|you are|that's|that is) (right|correct|wrong|incorrect|close)\b|\bnot quite\b/;
 
 // Returns why the draft is unsafe, or null if it can be shown.
-export function findProblem(draft: string, kind: DraftKind, hintLevel = 1): string | null {
+export function findProblem(draft: string, kind: DraftKind, hintLevel = 1, language = "en"): string | null {
   if (!draft.trim()) return "it is empty";
   if (draft.length > MAX_LENGTH) return "it is too long";
   const text = normalizeText(draft);
 
   const leak = LEAKS.find(([pattern]) => pattern.test(text));
   if (leak) return leak[1];
+
+  // The wording checks above are English, so other languages get a stricter rule: no solution numbers at all.
+  if (language !== "en" && /\b(3|4|5|6|23|38)(?!\d)/.test(text)) return "it contains a solution number";
 
   if (kind === "clarify" && /\d/.test(text)) return "a clarifying question must not contain numbers";
   if (kind === "redirect" && /\b(3|4|5|6|23|38)\b/.test(text)) return "a redirect must not contain solution numbers";

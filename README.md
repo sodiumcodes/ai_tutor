@@ -44,6 +44,9 @@ A cool, square-cornered editorial style. The practice problem stays pinned, coun
 ## Visual explanation
 When a run ends, an interactive flowchart appears: play it, step back and forward, drag the slider or select a box, and the active box, chosen branch and array update together. If the solution was revealed, an array diagram also shows `low`, `mid` and `high` for each iteration. Both are held back during the run because they would act as extra hints.
 
+## Languages
+The tutor can talk in English, Hindi or Spanish; a welcome message opens each run and changing the language starts a new run. The flow, limits and labels are identical. Digits and the terms low, high, mid and index stay in English so the safety checks keep working, and non-English drafts may not contain solution numbers. The page labels, problem card, solution table and flowchart remain in English.
+
 ## Design: the AI advises, the code decides
 learner message → clean the input → AI reads it → code decides → check the AI's text → reply
 
@@ -70,7 +73,7 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
 
 ## AI integration and prompts
-Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.4).
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.5).
 - A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.
@@ -99,6 +102,7 @@ If every attempt at the AI fails, a rule-based evaluator and fixed texts are use
 No accounts, database or analytics. Learner text is not logged. It is sent to the configured AI provider; free tiers may retain or use data, so do not enter personal information.
 
 ## Known limitations
+- In Hindi and Spanish, rule-based injection checks and the backup evaluator are much weaker than in English.
 - An old signed token could be replayed. An in-memory check blocks this only within one running server instance.
 - Fallback mode is much stricter about wording than the AI and may reject valid tables or phrasing.
 - The number check is a safety net, not proof of understanding.

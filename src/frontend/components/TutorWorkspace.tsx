@@ -4,6 +4,7 @@
 import { useTutorRun } from "../useTutorRun";
 import { Chat } from "./Chat";
 import { FallbackBanner } from "./FallbackBanner";
+import { LanguagePicker } from "./LanguagePicker";
 import { Flowchart } from "./Flowchart";
 import { MessageInput } from "./MessageInput";
 import { ProblemCard } from "./ProblemCard";
@@ -12,7 +13,7 @@ import { SolutionTable } from "./SolutionTable";
 import { SummaryCard } from "./SummaryCard";
 
 export function TutorWorkspace() {
-  const { data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution } = useTutorRun();
+  const { language, setLanguage, data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution } = useTutorRun();
   const active = data?.run.status === "active";
 
   return (
@@ -23,9 +24,10 @@ export function TutorWorkspace() {
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
+        <LanguagePicker language={language} onChange={setLanguage} />
         {data && <RunStatus run={data.run} />}
         {usedFallback && <FallbackBanner />}
-        <Chat history={data?.run.history ?? []} pending={pending} />
+        <Chat history={data?.run.history ?? []} pending={pending} language={language} />
 
         {busy && (
           <p role="status" className="label animate-pulse">

@@ -2,10 +2,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Language } from "@/shared/languages";
 import type { TurnResponse } from "@/shared/types";
 import { sendTurn, startRun } from "./api";
 
 export function useTutorRun() {
+  const [language, setLanguage] = useState<Language>("en");
   const [data, setData] = useState<TurnResponse | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -45,8 +47,8 @@ export function useTutorRun() {
     setData(null);
     setPending(null);
     setUsedFallback(false);
-    return request(startRun);
-  }, [request]);
+    return request(() => startRun(language));
+  }, [request, language]);
 
   useEffect(() => {
     void newRun();
@@ -65,5 +67,6 @@ export function useTutorRun() {
     return request(() => sendTurn({ token: data.token, action: "show_solution" }));
   }
 
-  return { data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution };
+  // Changing the language changes newRun, which starts a fresh run through the effect above.
+  return { language, setLanguage, data, busy, error, pending, usedFallback, newRun, sendMessage, showSolution };
 }

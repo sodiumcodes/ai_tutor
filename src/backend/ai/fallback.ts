@@ -3,7 +3,8 @@ import { EXTENSION_NEXT_STEP } from "@/backend/concept/conceptCard";
 import type { RunState } from "@/backend/flow/state";
 import { normalizeText } from "@/backend/security/text";
 import type { Evaluation, WrapUp } from "./schemas";
-import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "./safeText";
+import { safeText } from "./safeText";
+import { TRANSLATIONS } from "./translations";
 
 const TOPIC = /\d|\b(low|high|mid|middle|index|search|binary|array|element|half|sorted|target)\b/;
 const HELP = /\b(help|stuck|hint|don't know|do not know|don't understand|what is|what does|how do)\b/;
@@ -34,13 +35,23 @@ export function fallbackEvaluate(state: RunState, message: string): Evaluation {
     misconception: /one by one|each element|every element|linear/.test(latest) ? "linear_scan" : "none",
     needs_clarification: facts.final_index_correct && !/\bmid/.test(all),
     evidence: "",
-    clarifying_question_draft: SAFE_CLARIFY,
-    hint_draft: SAFE_HINTS[state.hintCount === 0 ? 1 : 2],
-    redirect_draft: safeRedirect(message),
+    clarifying_question_draft: safeText("clarify", 1, message, state.language),
+    hint_draft: safeText("hint", state.hintCount === 0 ? 1 : 2, message, state.language),
+    redirect_draft: safeText("redirect", 1, message, state.language),
   };
 }
 
 export function fallbackWrapUp(state: RunState): WrapUp {
+  if (state.language && state.language !== "en") {
+    const text = TRANSLATIONS[state.language];
+    const attempted = state.solutionRevealed ? text.notComplete : text.complete;
+    const gap = state.solutionRevealed || state.misconceptions.length > 0;
+    return {
+      evidence_explanation: state.attempts.length ? attempted : text.noAttempt,
+      solution_explanation: "",
+      next_step: gap ? text.practiseStep : text.extensionStep,
+    };
+  }
   let evidence = "You did not submit an attempt before the run ended, so no understanding was shown.";
   if (state.attempts.length > 0) {
     evidence = state.solutionRevealed

@@ -1,7 +1,8 @@
 // Browser-side calls to the backend API.
+import type { Language } from "@/shared/languages";
 import type { TurnRequest, TurnResponse } from "@/shared/types";
 
-async function post(path: string, body?: TurnRequest): Promise<TurnResponse> {
+async function post(path: string, body?: TurnRequest | { language: Language }): Promise<TurnResponse> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -17,5 +18,5 @@ async function post(path: string, body?: TurnRequest): Promise<TurnResponse> {
   return data as TurnResponse;
 }
 
-export const startRun = () => post("/api/run");
+export const startRun = (language: Language) => post("/api/run", { language });
 export const sendTurn = (request: TurnRequest) => post("/api/turn", request);
