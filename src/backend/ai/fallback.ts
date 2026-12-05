@@ -3,7 +3,7 @@ import { EXTENSION_NEXT_STEP } from "@/backend/concept/conceptCard";
 import type { RunState } from "@/backend/flow/state";
 import { normalizeText } from "@/backend/security/text";
 import type { Evaluation, WrapUp } from "./schemas";
-import { SAFE_CLARIFY, SAFE_HINTS, SAFE_REDIRECT } from "./safeText";
+import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "./safeText";
 
 const TOPIC = /\d|\b(low|high|mid|middle|index|search|binary|array|element|half|sorted|target)\b/;
 const HELP = /\b(help|stuck|hint|don't know|do not know|don't understand|what is|what does|how do)\b/;
@@ -36,7 +36,7 @@ export function fallbackEvaluate(state: RunState, message: string): Evaluation {
     evidence: "",
     clarifying_question_draft: SAFE_CLARIFY,
     hint_draft: SAFE_HINTS[state.hintCount === 0 ? 1 : 2],
-    redirect_draft: SAFE_REDIRECT,
+    redirect_draft: safeRedirect(message),
   };
 }
 

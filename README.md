@@ -67,7 +67,7 @@ A run has at most 3 turns, 2 hints and 1 clarifying question (turn 1 only). Chec
 Labels: correct with no hint → **Demonstrated Understanding**; correct after hints → **Developing**; solution revealed → **Getting Started**.
 
 ## AI integration and prompts
-Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.2).
+Prompts live in `src/backend/ai/prompts.ts` (`PROMPT_VERSION` 1.3).
 - A fixed system prompt holds the Concept Card, judging rules, hint levels and the security rule.
 - The **evaluate** call returns `input_type`, five `facts`, `misconception`, `needs_clarification`, `evidence` and drafts for a question, hint and redirect.
 - The **wrap-up** call returns `evidence_explanation`, `solution_explanation` and `next_step`.

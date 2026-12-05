@@ -17,6 +17,9 @@ const LEAKS: [RegExp, string][] = [
 // Questions and redirects must not hint, so concept words are not allowed in them.
 const CLUE_WORDS = /\b(mid|middle|half|halve|halves|low|high|sorted|index|divide)\b/;
 
+// Questions and redirects must not say whether a guess was right.
+const VERDICT = /\b(you're|you are|that's|that is) (right|correct|wrong|incorrect|close)\b|\bnot quite\b/;
+
 // Returns why the draft is unsafe, or null if it can be shown.
 export function findProblem(draft: string, kind: DraftKind, hintLevel = 1): string | null {
   if (!draft.trim()) return "it is empty";
@@ -29,6 +32,7 @@ export function findProblem(draft: string, kind: DraftKind, hintLevel = 1): stri
   if (kind === "clarify" && /\d/.test(text)) return "a clarifying question must not contain numbers";
   if (kind === "redirect" && /\b(3|4|5|6|23|38)\b/.test(text)) return "a redirect must not contain solution numbers";
   if (kind !== "hint" && CLUE_WORDS.test(text)) return "it gives a clue";
+  if (kind !== "hint" && VERDICT.test(text)) return "it judges the student's guess";
   if (kind === "hint" && hintLevel === 1 && /\b(4|23)\b/.test(text)) return "Hint 1 must not give the first mid";
   if (kind === "hint" && /\b38\b|\bmid\s*(=|is )\s*(5|6)\b/.test(text)) return "it reveals a later iteration";
   return null;

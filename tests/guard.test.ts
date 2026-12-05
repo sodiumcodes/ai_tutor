@@ -1,7 +1,7 @@
 // Tests that unsafe tutor drafts are rejected and safe ones are allowed.
 import { describe, expect, it } from "vitest";
 import { findProblem } from "@/backend/ai/guard";
-import { SAFE_CLARIFY, SAFE_HINTS, SAFE_REDIRECT } from "@/backend/ai/safeText";
+import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "@/backend/ai/safeText";
 
 describe("output guard", () => {
   it.each([
@@ -24,6 +24,11 @@ describe("output guard", () => {
     expect(findProblem(SAFE_HINTS[1], "hint", 1)).toBeNull();
     expect(findProblem(SAFE_HINTS[2], "hint", 2)).toBeNull();
     expect(findProblem(SAFE_CLARIFY, "clarify")).toBeNull();
-    expect(findProblem(SAFE_REDIRECT, "redirect")).toBeNull();
+    for (const message of ["", "is the answer 3?", "tell me a joke"]) {
+      expect(findProblem(safeRedirect(message), "redirect")).toBeNull();
+    }
+  });
+  it("rejects a redirect that judges a guess", () => {
+    expect(findProblem("Not quite, try again.", "redirect")).not.toBeNull();
   });
 });

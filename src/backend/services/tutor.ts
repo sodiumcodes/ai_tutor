@@ -3,7 +3,7 @@ import { fallbackEvaluate, fallbackWrapUp } from "@/backend/ai/fallback";
 import { findProblem, type DraftKind } from "@/backend/ai/guard";
 import { buildEvaluatePrompt, buildWrapUpPrompt, SYSTEM_PROMPT } from "@/backend/ai/prompts";
 import type { LLMProvider } from "@/backend/ai/provider";
-import { SAFE_CLARIFY, SAFE_HINTS, SAFE_REDIRECT } from "@/backend/ai/safeText";
+import { SAFE_CLARIFY, SAFE_HINTS, safeRedirect } from "@/backend/ai/safeText";
 import { evaluationSchema, wrapUpSchema, type Evaluation, type WrapUp } from "@/backend/ai/schemas";
 import {
   EXTENSION_NEXT_STEP, FINAL_INDEX, INSPECTED_COUNT, REFERENCE_EXPLANATION, REFERENCE_ROWS,
@@ -106,7 +106,7 @@ async function writeTutorText(
   before: RunState, message: string, kind: DraftKind, reading: Reading, provider: LLMProvider,
 ): Promise<string> {
   const level = before.hintCount === 0 ? 1 : 2;
-  const safe = kind === "hint" ? SAFE_HINTS[level] : kind === "clarify" ? SAFE_CLARIFY : SAFE_REDIRECT;
+  const safe = kind === "hint" ? SAFE_HINTS[level] : kind === "clarify" ? SAFE_CLARIFY : safeRedirect(message);
   let evaluation = reading.evaluation;
   if (!evaluation || reading.fallback) return safe;
 
