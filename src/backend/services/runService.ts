@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { LLMProvider } from "@/backend/ai/provider";
+import { buildWalkthrough } from "@/backend/concept/walkthrough";
 import { canTakeTurn } from "@/backend/flow/engine";
 import { createRunState, toRunView, type RunState } from "@/backend/flow/state";
 import { isOldState, rememberTurn } from "@/backend/security/replayGuard";
@@ -24,7 +25,9 @@ const turnRequestSchema = z.discriminatedUnion("action", [
 
 function respond(result: TurnResult): ApiResult {
   const { state, solution, summary, flowchart, fallback } = result;
-  return { status: 200, body: { token: createToken(state), run: toRunView(state), solution, summary, flowchart, fallback } };
+  // The walkthrough goes with the flowchart, so it is also sent only after the run ends.
+  const walkthrough = flowchart ? buildWalkthrough() : undefined;
+  return { status: 200, body: { token: createToken(state), run: toRunView(state), solution, summary, flowchart, walkthrough, fallback } };
 }
 
 function fail(status: number, error: string): ApiResult {

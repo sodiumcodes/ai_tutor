@@ -34,6 +34,16 @@ export type FlowStep = {
   branches?: { answer: string; text: string }[];
 };
 
+// One moment of the walkthrough: the active flowchart box and the search range at that point.
+export type WalkFrame = {
+  box: number;
+  answer?: string;
+  low: number;
+  high: number;
+  mid: number | null;
+  note: string;
+};
+
 export type Summary = {
   label: Label;
   evidence: string;
@@ -57,6 +67,7 @@ export type TurnResponse = {
   summary?: Summary;
   // Sent only when the run has ended.
   flowchart?: FlowStep[];
+  walkthrough?: WalkFrame[];
   fallback: boolean;
 };
 

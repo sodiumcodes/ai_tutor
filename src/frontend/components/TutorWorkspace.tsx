@@ -17,8 +17,8 @@ export function TutorWorkspace() {
 
   return (
     <section id="practice" aria-label="Practice" className="column mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)]">
-      {/* Sticky so the problem stays visible while the conversation scrolls. */}
-      <div className="sticky top-0 z-10 max-h-[70vh] lg:self-start overflow-y-auto bg-ground lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+      {/* Pinned during the run. On small screens it unpins afterwards, to leave room for the results. */}
+      <div className={`${data?.run.status === "completed" ? "" : "sticky top-0"} z-10 max-h-[70vh] overflow-y-auto bg-ground lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start`}>
         <ProblemCard />
       </div>
 
@@ -44,7 +44,7 @@ export function TutorWorkspace() {
         {active && <MessageInput key={data.run.runId} busy={busy} onSend={sendMessage} onShowSolution={() => void showSolution()} />}
         {data?.solution && <SolutionTable solution={data.solution} />}
         {data?.summary && <SummaryCard summary={data.summary} onNewRun={() => void newRun()} />}
-        {data?.flowchart && <Flowchart steps={data.flowchart} />}
+        {data?.flowchart && data.walkthrough && <Flowchart steps={data.flowchart} frames={data.walkthrough} />}
       </div>
     </section>
   );
