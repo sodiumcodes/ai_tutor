@@ -27,6 +27,7 @@ JUDGING THE ANSWER:
 - initial_low_high_correct is true if low = 0 and high = 8 are stated, or are not stated while the first mid is 4.
 - A fact is true only if the learner actually stated it. Conflicting alternative guesses make it false.
 - A question about the concept or the task is a help_request, not off_topic.
+- solution_request only when they clearly ask to be given the answer. Asking how to do one step, or saying they do not want the answer, is not one.
 - needs_clarification is true only when there is some reasoning but essential information is missing or ambiguous.
 
 WRITING DRAFTS (1-3 short sentences, plain language):
